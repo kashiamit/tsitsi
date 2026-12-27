@@ -54,6 +54,9 @@ h1{margin:0;font-size:30px;font-weight:800;color:var(--brand);letter-spacing:-.5
 .side .sub{font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}
 .badge{font-size:15px;font-weight:700;padding:6px 14px;border-radius:999px;background:var(--badgeBg);color:var(--badgeFg)}
 .badge[hidden]{display:none}
+.badge{display:inline-flex;align-items:center;gap:6px}
+.nurse{width:42px;height:30px;flex:none}
+#stLabel{display:flex;align-items:center;gap:6px}
 #hist{border:0;text-align:inherit;color:inherit;width:100%;display:flex;flex-direction:column;gap:7px;font-size:16px}
 #hist .grab{align-self:center;width:40px;height:5px;border-radius:3px;background:var(--muted);opacity:.35}
 .row{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
@@ -128,6 +131,7 @@ h1{margin:0;font-size:30px;font-weight:800;color:var(--brand);letter-spacing:-.5
 (function(){
 'use strict';
 var KEY='tsitsi.v1';
+var NURSE='<svg class="nurse" viewBox="0 0 56 40" aria-hidden="true"><path d="M56 3 C41 3 31 12 31 21.5 C31 31 41 39.5 56 39.5" fill="currentColor" fill-opacity=".28" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="11" cy="35" rx="11" ry="5" fill="currentColor" fill-opacity=".45"/><circle cx="19" cy="21.5" r="11" fill="currentColor"/><path d="M13 11.5 C13.5 7 19 6.5 20.5 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="31.5" cy="31.5" r="3.4" fill="currentColor"/></svg>';
 var NAME={right:'ימין',left:'שמאל'}, EN={right:'right',left:'left'};
 var other=function(s){return s==='right'?'left':'right'};
 
@@ -162,7 +166,7 @@ var $=function(id){return document.getElementById(id)};
 function render(){
   var a=data.active, next=nextSide();
   $('today').textContent='היום · '+data.history.filter(function(f){return isToday(f.start)}).length+' הנקות';
-  if(a){$('stLabel').textContent='מניקה עכשיו';$('stText').textContent='צד '+NAME[a.side]+' · '+clock(Date.now()-a.start)}
+  if(a){$('stLabel').innerHTML=NURSE+'מניקה עכשיו';$('stText').textContent='צד '+NAME[a.side]+' · '+clock(Date.now()-a.start)}
   else if(data.history[0]){var l=data.history[0];$('stLabel').textContent='הנקה אחרונה';
     $('stText').textContent=NAME[lastSide(l)]+' · '+ago(l.end)+' · '+mins(l)+' דק׳'}
   else{$('stLabel').textContent='ברוכה הבאה';$('stText').textContent='לחיצה על צד מתחילה הנקה'}
@@ -171,7 +175,7 @@ function render(){
     var b=$(s), badge=b.querySelector('.badge'), sub=b.querySelector('.sub');
     var running=a&&a.side===s, otherRun=a&&!running, rec=!a&&next===s;
     b.classList.toggle('on',!!(running||rec));
-    badge.hidden=!(running||rec); badge.textContent=running?'מניקה':'עכשיו';
+    badge.hidden=!(running||rec); if(running)badge.innerHTML=NURSE+'מניקה'; else badge.textContent='עכשיו';
     sub.textContent=running?clock(Date.now()-a.start)+' · עצירה':otherRun?'החלפת צד':rec?'לחיצה להתחלה':'הצד הקודם';
     b.setAttribute('aria-label',running?'עצירת הנקה מצד '+NAME[s]:otherRun?'החלפה לצד '+NAME[s]:'התחלת הנקה מצד '+NAME[s]+(rec?', הצד המומלץ':''));
   });
