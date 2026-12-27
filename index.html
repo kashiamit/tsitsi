@@ -34,7 +34,14 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
   -webkit-user-select:none;user-select:none;overscroll-behavior:none}
 button{font-family:inherit;cursor:pointer}
 #cow{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-#cow path{fill:var(--spot);fill-opacity:var(--spotOp)}
+#cow path{fill:var(--spot);fill-opacity:var(--spotOp);transform-box:fill-box;transform-origin:center;transition:fill-opacity .6s ease}
+/* בזמן הנקה או שאיבה כתמי הפרה זזים */
+@media (prefers-color-scheme: dark){body.running{--spotOp:.16 !important}}
+body.running #cow{animation:drift 14s ease-in-out infinite alternate}
+body.running #cow path{animation:float var(--d) ease-in-out var(--del) infinite alternate}
+@keyframes float{from{transform:translate(0,0) rotate(0deg) scale(1)}to{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1.12)}}
+@keyframes drift{from{transform:translate(0,0)}to{transform:translate(0,-2.5%)}}
+@media (prefers-reduced-motion: reduce){body.running #cow,body.running #cow path{animation:none}}
 main{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;gap:14px;
   padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 12px);
   max-width:560px;margin:0 auto}
@@ -102,7 +109,7 @@ body.pump{--accBg:#1F7A78;--accFg:#FFFFFF;--accBorder:#1F7A78;--badgeFg:#155A58}
 .sw.nurse-sw{background:currentColor;opacity:.55}
 .sw.pump-sw{background:repeating-linear-gradient(135deg,currentColor 0 2px,transparent 2px 5px)}
 .side{position:relative;overflow:hidden;isolation:isolate}
-.side>span:not(.meter){position:relative;z-index:1}
+.side>span:not(.meter):not(.cowfx){position:relative;z-index:1}
 .meter{position:absolute;inset:auto 0 0 0;height:31%;display:flex;justify-content:center;align-items:flex-end;gap:10px;
   padding:0 18px 0;z-index:0;pointer-events:none}
 .bar{width:34px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
@@ -110,7 +117,7 @@ body.pump{--accBg:#1F7A78;--accFg:#FFFFFF;--accBorder:#1F7A78;--badgeFg:#155A58}
 .bar.nurse i{background:currentColor;opacity:.2}
 .bar.pump i{background:repeating-linear-gradient(135deg,currentColor 0 3px,transparent 3px 8px);opacity:.38}
 .bar em{font-style:normal;font-size:12px;font-weight:700;opacity:.8;margin-bottom:3px;font-variant-numeric:tabular-nums;order:-1}
-#both{min-height:58px;border-radius:24px;border:3px solid var(--idleBorder);background:var(--idleBg);color:var(--idleFg);
+#both{position:relative;overflow:hidden;min-height:58px;border-radius:24px;border:3px solid var(--idleBorder);background:var(--idleBg);color:var(--idleFg);
   font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px}
 #both[hidden]{display:none}
 #both.on{background:var(--accBg);color:var(--accFg);border-color:var(--accBorder)}
@@ -121,10 +128,18 @@ body.pump{--accBg:#1F7A78;--accFg:#FFFFFF;--accBorder:#1F7A78;--badgeFg:#155A58}
 #chips{display:flex;gap:6px;width:100%;flex-wrap:wrap}
 #chips[hidden]{display:none}
 #chips button{flex:1;min-width:52px;border:2px solid currentColor;border-radius:999px;font-size:16px;min-height:44px;padding:0 6px}
+
+/* כתמי פרה שזזים בתוך הכפתור הפעיל */
+.cowfx{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .5s ease;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cpath d='M66 35Q72 46 64 55Q56 64 45 72Q34 80 27 68Q20 56 17 44Q14 32 25 29Q37 26 49 25Q60 24 66 35ZM137 92Q141 104 137 116Q132 129 120 125Q108 122 100 113Q92 104 100 96Q108 87 120 84Q132 80 137 92ZM130 25Q134 30 129 35Q125 39 118 38Q111 38 113 31Q114 24 120 22Q126 19 130 25ZM49 123Q52 128 50 135Q48 141 41 140Q34 139 32 133Q30 128 32 122Q33 116 39 117Q46 118 49 123Z' fill='black'/%3E%3C/svg%3E") 0 0/160px 160px repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cpath d='M66 35Q72 46 64 55Q56 64 45 72Q34 80 27 68Q20 56 17 44Q14 32 25 29Q37 26 49 25Q60 24 66 35ZM137 92Q141 104 137 116Q132 129 120 125Q108 122 100 113Q92 104 100 96Q108 87 120 84Q132 80 137 92ZM130 25Q134 30 129 35Q125 39 118 38Q111 38 113 31Q114 24 120 22Q126 19 130 25ZM49 123Q52 128 50 135Q48 141 41 140Q34 139 32 133Q30 128 32 122Q33 116 39 117Q46 118 49 123Z' fill='black'/%3E%3C/svg%3E") 0 0/160px 160px repeat;background:currentColor}
+body.running .side.on .cowfx,body.running #both.on .cowfx{opacity:.16;animation:moo 7s linear infinite}
+@keyframes moo{from{-webkit-mask-position:0 0;mask-position:0 0}to{-webkit-mask-position:160px 160px;mask-position:160px 160px}}
+@media (prefers-reduced-motion: reduce){body.running .side.on .cowfx,body.running #both.on .cowfx{animation:none}}
+body.running{--spotOp:.32}
 </style>
 </head>
 <body>
-<svg id="cow" viewBox="0 0 390 844" preserveAspectRatio="none" aria-hidden="true"><path d=""></path></svg>
+<svg id="cow" viewBox="0 0 390 844" preserveAspectRatio="none" aria-hidden="true"></svg>
 
 <main>
   <header>
@@ -149,6 +164,7 @@ body.pump{--accBg:#1F7A78;--accFg:#FFFFFF;--accBorder:#1F7A78;--badgeFg:#155A58}
       <span class="big" hidden></span>
       <span class="name">ימין</span>
       <span class="sub"></span>
+      <span class="cowfx" aria-hidden="true"></span>
       <span class="meter" aria-hidden="true"><span class="bar nurse"><em></em><i></i></span><span class="bar pump"><em></em><i></i></span></span>
     </button>
     <button class="side" id="left" data-side="left">
@@ -156,14 +172,15 @@ body.pump{--accBg:#1F7A78;--accFg:#FFFFFF;--accBorder:#1F7A78;--badgeFg:#155A58}
       <span class="big" hidden></span>
       <span class="name">שמאל</span>
       <span class="sub"></span>
+      <span class="cowfx" aria-hidden="true"></span>
       <span class="meter" aria-hidden="true"><span class="bar nurse"><em></em><i></i></span><span class="bar pump"><em></em><i></i></span></span>
     </button>
   </div>
-  <button id="both" hidden>שני הצדדים <small id="bothSub"></small></button>
+  <button id="both" hidden><span class="cowfx" aria-hidden="true"></span><span style="position:relative">שני הצדדים <small id="bothSub"></small></span></button>
 
   <button class="card" id="hist" aria-label="היסטוריה">
     <span class="grab"></span>
-    <span class="muted" style="font-size:13px;display:flex;justify-content:space-between"><span>החלקה למעלה להיסטוריה</span><span class="ver">גרסה 1.5</span></span>
+    <span class="muted" style="font-size:13px;display:flex;justify-content:space-between"><span>החלקה למעלה להיסטוריה</span><span class="ver">גרסה 1.6</span></span>
     <span id="histRows" style="display:flex;flex-direction:column;gap:7px"></span>
   </button>
 </main>
@@ -250,6 +267,7 @@ var $=function(id){return document.getElementById(id)};
 function render(){
   var a=data.active, next=nextSide(), kind=a?a.kind:data.mode, pump=kind==='pump';
   document.body.classList.toggle('pump',pump);
+  document.body.classList.toggle('running',!!a);
   $('today').textContent='היום · '+sumLine(data.history.filter(function(f){return isToday(f.start)}));
 
   ['nurse','pump'].forEach(function(k){var b=$('m-'+k);b.setAttribute('aria-pressed',String(data.mode===k));b.disabled=!!a});
@@ -371,14 +389,20 @@ function siri(){
   var spots=[[.06,.10,.13,[1,.75,1.15,.8,1.05,.7,.95]],[.92,.04,.10,[.9,1.1,.8,1,.75,1.05]],[.97,.36,.12,[1.1,.8,.95,.7,1.05,.85,1]],
     [.02,.52,.10,[.85,1.1,.9,.7,1,.8]],[.55,.47,.07,[1,.8,1.1,.75,.9]],[.85,.74,.11,[.8,1.05,.9,1.15,.75,1,.85]],
     [.12,.86,.12,[1.05,.8,.95,1.1,.7,.9]],[.62,.98,.10,[.9,1.1,.75,1,.85]],[.40,.20,.05,[1,.8,1.1,.85,.95]]];
-  var W=390,H=844,d='';
-  spots.forEach(function(s){var cx=s[0]*W,cy=s[1]*H,R=s[2]*W,w=s[3],n=w.length,pts=[];
+  var W=390,H=844,svg=document.getElementById('cow'),NS='http://www.w3.org/2000/svg';
+  spots.forEach(function(s,k){var cx=s[0]*W,cy=s[1]*H,R=s[2]*W,w=s[3],n=w.length,pts=[],d='';
     for(var i=0;i<n;i++){var t=i/n*2*Math.PI;pts.push([cx+R*w[i]*Math.cos(t),cy+R*w[i]*Math.sin(t)])}
     var m=function(a,b){return [(a[0]+b[0])/2,(a[1]+b[1])/2]},st=m(pts[n-1],pts[0]);
     d+='M'+st[0].toFixed(1)+' '+st[1].toFixed(1);
     for(var j=0;j<n;j++){var q=m(pts[j],pts[(j+1)%n]);d+=' Q'+pts[j][0].toFixed(1)+' '+pts[j][1].toFixed(1)+' '+q[0].toFixed(1)+' '+q[1].toFixed(1)}
-    d+='Z'});
-  document.querySelector('#cow path').setAttribute('d',d);
+    var p=document.createElementNS(NS,'path');p.setAttribute('d',d+'Z');
+    // לכל כתם תנועה משלו
+    p.style.setProperty('--d',(5+(k*1.7)%5).toFixed(1)+'s');
+    p.style.setProperty('--del',(-(k*1.3)%4).toFixed(1)+'s');
+    p.style.setProperty('--x',((k%2?1:-1)*(8+k%3*5))+'px');
+    p.style.setProperty('--y',((k%3?-1:1)*(10+k%4*4))+'px');
+    p.style.setProperty('--r',((k%2?1:-1)*(6+k%5*3))+'deg');
+    svg.appendChild(p)});
 })();
 
 /* ---------- הפעלה ---------- */
