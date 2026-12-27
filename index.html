@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>ציצי</title>
+<meta name="description" content="ציצי: מעקב הנקה פשוט. שני כפתורים גדולים, ותמיד יודעים מאיזה צד להניק.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ציצי">
+<meta name="theme-color" content="#FFF7F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E0A09" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<style>
+:root{
+  --bg:#FFF7F2; --text:#2A1A14; --muted:#6B5148; --brand:#B4492A; --card:rgba(251,233,223,.86);
+  --accBg:#B4492A; --accFg:#FFFFFF; --accBorder:#B4492A;
+  --idleBg:rgba(255,255,255,.84); --idleFg:#2A1A14; --idleBorder:#EBD8CE;
+  --badgeBg:#FFFFFF; --badgeFg:#8A3519; --spot:#1A1410; --spotOp:.14; --sheet:#FFFFFF; --line:#EBD8CE;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0E0A09; --text:#E08A62; --muted:#B57A60; --brand:#E08A62; --card:rgba(23,17,16,.86);
+    --accBg:#3A1A10; --accFg:#F0A07A; --accBorder:#E08A62;
+    --idleBg:rgba(23,17,16,.86); --idleFg:#C98163; --idleBorder:#2E2220;
+    --badgeBg:#E08A62; --badgeFg:#1A0E0A; --spot:#FFFFFF; --spotOp:.08; --sheet:#171110; --line:#2E2220;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font-family:"Rubik",-apple-system,"SF Hebrew","Arial Hebrew",system-ui,sans-serif;
+  -webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button{font-family:inherit;cursor:pointer}
+#cow{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#cow path{fill:var(--spot);fill-opacity:var(--spotOp)}
+main{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;gap:14px;
+  padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 12px);
+  max-width:560px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:baseline}
+h1{margin:0;font-size:30px;font-weight:800;color:var(--brand);letter-spacing:-.5px}
+.muted{color:var(--muted)}
+.card{background:var(--card);border-radius:20px;padding:14px 18px}
+#status .label{font-size:14px;color:var(--muted)}
+#status .big{font-size:22px;font-weight:700;margin-top:4px}
+.sides{display:flex;gap:12px;flex:1;min-height:220px}
+.side{flex:1;border-radius:32px;border:3px solid var(--idleBorder);background:var(--idleBg);color:var(--idleFg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px 6px;
+  transition:transform .08s ease}
+.side:active{transform:scale(.97)}
+.side.on{background:var(--accBg);color:var(--accFg);border-color:var(--accBorder)}
+.side .name{font-size:46px;font-weight:800}
+.side .sub{font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}
+.badge{font-size:15px;font-weight:700;padding:6px 14px;border-radius:999px;background:var(--badgeBg);color:var(--badgeFg)}
+.badge[hidden]{display:none}
+#hist{border:0;text-align:inherit;color:inherit;width:100%;display:flex;flex-direction:column;gap:7px;font-size:16px}
+#hist .grab{align-self:center;width:40px;height:5px;border-radius:3px;background:var(--muted);opacity:.35}
+.row{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.row b{font-weight:500}
+#toast{position:fixed;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom) + 20px);z-index:5;
+  max-width:524px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--accBg);color:var(--accFg);border-radius:999px;padding:8px 8px 8px 18px;padding-inline-start:20px;
+  font-weight:500;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+#toast[hidden]{display:none}
+#toast button{border:0;background:transparent;color:inherit;font-size:17px;font-weight:700;min-height:44px;padding:0 14px}
+#say{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:30px;
+  background:rgba(0,0,0,.45)}
+#say[hidden]{display:none}
+#say div{background:var(--sheet);color:var(--text);border-radius:28px;padding:28px 24px;font-size:28px;font-weight:800;
+  text-align:center;max-width:420px}
+#sheet{position:fixed;inset:0;z-index:7;background:rgba(0,0,0,.35);display:flex;align-items:flex-end}
+#sheet[hidden]{display:none}
+#sheet .panel{background:var(--sheet);width:100%;max-width:560px;margin:0 auto;max-height:82%;overflow:auto;
+  border-radius:24px 24px 0 0;padding:10px 18px calc(env(safe-area-inset-bottom) + 18px)}
+#sheet h2{font-size:18px;margin:8px 0 4px;display:flex;justify-content:space-between;align-items:center}
+#sheet h3{font-size:14px;color:var(--muted);margin:18px 0 6px;font-weight:500}
+#sheet .row{padding:10px 0;border-bottom:1px solid var(--line);align-items:center;gap:10px}
+#sheet .row span:first-child{flex:1}
+.del{border:0;background:transparent;color:var(--muted);font-size:14px;min-height:44px;padding:0 8px}
+.close{border:0;background:transparent;color:var(--brand);font-size:17px;font-weight:700;min-height:44px}
+</style>
+</head>
+<body>
+<svg id="cow" viewBox="0 0 390 844" preserveAspectRatio="none" aria-hidden="true"><path d=""></path></svg>
+
+<main>
+  <header>
+    <h1>ציצי</h1>
+    <span class="muted" id="today"></span>
+  </header>
+
+  <section class="card" id="status" aria-live="polite">
+    <div class="label" id="stLabel"></div>
+    <div class="big" id="stText"></div>
+  </section>
+
+  <div class="sides">
+    <button class="side" id="right" data-side="right">
+      <span class="badge" hidden></span>
+      <span class="name">ימין</span>
+      <span class="sub"></span>
+    </button>
+    <button class="side" id="left" data-side="left">
+      <span class="badge" hidden></span>
+      <span class="name">שמאל</span>
+      <span class="sub"></span>
+    </button>
+  </div>
+
+  <button class="card" id="hist" aria-label="היסטוריית הנקות">
+    <span class="grab"></span>
+    <span class="muted" style="font-size:13px">החלקה למעלה להיסטוריה</span>
+    <span id="histRows" style="display:flex;flex-direction:column;gap:7px"></span>
+  </button>
+</main>
+
+<div id="toast" role="status" hidden><span id="toastText"></span><button id="undo">ביטול</button></div>
+<div id="say" hidden><div id="sayText"></div></div>
+<div id="sheet" hidden>
+  <div class="panel" role="dialog" aria-label="היסטוריה">
+    <h2>היסטוריה <button class="close" id="closeSheet">סגירה</button></h2>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var KEY='tsitsi.v1', SHORT=5*60*1000;
+var NAME={right:'ימין',left:'שמאל'}, EN={right:'right',left:'left'};
+var other=function(s){return s==='right'?'left':'right'};
+
+/* ---------- נתונים ---------- */
+function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.history)return d}catch(e){}return {history:[],active:null}}
+function save(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+var data=load();
+function lastSide(f){return f.sides[f.sides.length-1]}
+function mins(f){return Math.max(1,Math.round((f.end-f.start)/60000))}
+function nextSide(){var l=data.history[0];if(!l)return 'right';return (l.end-l.start)<SHORT?lastSide(l):other(lastSide(l))}
+
+function start(s){data.active={start:Date.now(),side:s,sides:[s]};save(data)}
+function switchTo(s){var a=data.active;if(!a||a.side===s)return;a.side=s;a.sides.push(s);save(data)}
+function stop(){var a=data.active;if(!a)return null;var f={id:String(Date.now()),start:a.start,end:Date.now(),sides:a.sides};
+  data.history.unshift(f);data.history=data.history.slice(0,1000);data.active=null;save(data);return f}
+function undoStop(f){data.history=data.history.filter(function(x){return x.id!==f.id});
+  data.active={start:f.start,side:lastSide(f),sides:f.sides};save(data)}
+function del(id){data.history=data.history.filter(function(x){return x.id!==id});save(data)}
+
+/* ---------- עזרים ---------- */
+function two(n){return (n<10?'0':'')+n}
+function clock(ms){var s=Math.max(0,Math.floor(ms/1000));return two(Math.floor(s/60))+':'+two(s%60)}
+function hhmm(t){var d=new Date(t);return two(d.getHours())+':'+two(d.getMinutes())}
+function ago(t,lang){var m=Math.max(0,Math.round((Date.now()-t)/60000));
+  if(lang==='en'){if(m<1)return 'just now';if(m<60)return m+' min ago';var h=Math.floor(m/60),r=m%60;return h+(r?':'+two(r):'')+' h ago'}
+  if(m<1)return 'ממש עכשיו';if(m<60)return 'לפני '+m+' דק׳';var h2=Math.floor(m/60),r2=m%60;return 'לפני '+h2+(r2?':'+two(r2):'')+' ש׳'}
+function isToday(t){var a=new Date(t),b=new Date();return a.toDateString()===b.toDateString()}
+function buzz(){try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
+
+/* ---------- תצוגה ---------- */
+var $=function(id){return document.getElementById(id)};
+function render(){
+  var a=data.active, next=nextSide();
+  $('today').textContent='היום · '+data.history.filter(function(f){return isToday(f.start)}).length+' הנקות';
+  if(a){$('stLabel').textContent='מניקה עכשיו';$('stText').textContent='צד '+NAME[a.side]+' · '+clock(Date.now()-a.start)}
+  else if(data.history[0]){var l=data.history[0];$('stLabel').textContent='הנקה אחרונה';
+    $('stText').textContent=NAME[lastSide(l)]+' · '+ago(l.end)+' · '+mins(l)+' דק׳'}
+  else{$('stLabel').textContent='ברוכה הבאה';$('stText').textContent='לחיצה על צד מתחילה הנקה'}
+
+  ['right','left'].forEach(function(s){
+    var b=$(s), badge=b.querySelector('.badge'), sub=b.querySelector('.sub');
+    var running=a&&a.side===s, otherRun=a&&!running, rec=!a&&next===s;
+    b.classList.toggle('on',!!(running||rec));
+    badge.hidden=!(running||rec); badge.textContent=running?'מניקה':'עכשיו';
+    sub.textContent=running?clock(Date.now()-a.start)+' · עצירה':otherRun?'החלפת צד':rec?'לחיצה להתחלה':'הצד הקודם';
+    b.setAttribute('aria-label',running?'עצירת הנקה מצד '+NAME[s]:otherRun?'החלפה לצד '+NAME[s]:'התחלת הנקה מצד '+NAME[s]+(rec?', הצד המומלץ':''));
+  });
+
+  var rows=data.history.slice(0,3).map(function(f){
+    return '<span class="row"><b>'+NAME[lastSide(f)]+'</b><span class="muted">'+mins(f)+' דק׳</span><span>'+hhmm(f.start)+'</span></span>'});
+  $('histRows').innerHTML=rows.length?rows.join(''):'<span class="muted">עוד אין הנקות</span>';
+}
+
+/* ---------- לחיצות ---------- */
+var toastTimer=null, lastStopped=null;
+function showToast(f){lastStopped=f;$('toastText').textContent='נשמר · '+mins(f)+' דק׳ · '+NAME[lastSide(f)];
+  $('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){$('toast').hidden=true},5000)}
+function tap(s){buzz();data=load();
+  if(data.active&&data.active.side===s){var f=stop();if(f)showToast(f)}
+  else if(data.active){switchTo(s)} else {start(s)}
+  render()}
+$('right').onclick=function(){tap('right')};
+$('left').onclick=function(){tap('left')};
+$('undo').onclick=function(){if(lastStopped){undoStop(lastStopped);lastStopped=null}$('toast').hidden=true;render()};
+
+/* ---------- היסטוריה ---------- */
+function openSheet(){
+  var groups={},order=[];
+  data.history.forEach(function(f){var k=new Date(f.start).toDateString();if(!groups[k]){groups[k]=[];order.push(k)}groups[k].push(f)});
+  var y=new Date(Date.now()-864e5).toDateString();
+  var html=order.map(function(k){
+    var t=k===new Date().toDateString()?'היום':k===y?'אתמול':new Date(k).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
+    return '<h3>'+t+' · '+groups[k].length+' הנקות</h3>'+groups[k].map(function(f){
+      return '<div class="row"><span>'+f.sides.map(function(s){return NAME[s]}).join(' ← ')+'</span><span class="muted">'+mins(f)+' דק׳</span><span>'+hhmm(f.start)+'</span><button class="del" data-id="'+f.id+'" aria-label="מחיקה">מחיקה</button></div>'}).join('')
+  }).join('');
+  $('sheetBody').innerHTML=html||'<p class="muted">עוד אין הנקות</p>';
+  $('sheet').hidden=false}
+$('hist').onclick=openSheet;
+var ty=null;$('hist').addEventListener('touchstart',function(e){ty=e.touches[0].clientY},{passive:true});
+$('hist').addEventListener('touchend',function(e){if(ty!==null&&ty-e.changedTouches[0].clientY>20)openSheet();ty=null});
+$('closeSheet').onclick=function(){$('sheet').hidden=true};
+$('sheet').onclick=function(e){if(e.target.id==='sheet')$('sheet').hidden=true};
+$('sheetBody').onclick=function(e){var id=e.target.getAttribute&&e.target.getAttribute('data-id');
+  if(id&&confirm('למחוק את ההנקה הזאת?')){del(id);render();openSheet()}};
+
+/* ---------- Siri: קיצורים שפותחים כתובת עם פעולה ---------- */
+// ?a=right|left|switch|stop|which|last  ו- &lang=en לתשובות באנגלית
+function siri(){
+  var p=new URLSearchParams(location.search), act=p.get('a'); if(!act)return;
+  var lang=(p.get('lang')||'he').slice(0,2)==='en'?'en':'he';
+  var T=function(he,en){return lang==='en'?en:he};
+  var S=function(s){return lang==='en'?EN[s]:NAME[s]};
+  data=load(); var msg='';
+  if(act==='right'||act==='left'){
+    if(data.active&&data.active.side===act) msg=T('כבר מניקה מצד '+S(act),'Already feeding on the '+S(act)+' side');
+    else if(data.active){switchTo(act);msg=T('עברתי לצד '+S(act),'Switched to the '+S(act)+' side')}
+    else {start(act);msg=T('התחלתי הנקה מצד '+S(act),'Started feeding on the '+S(act)+' side')}
+  } else if(act==='switch'){
+    if(!data.active) msg=T('אין הנקה פעילה. עכשיו '+S(nextSide()),'No feeding in progress. Next is '+S(nextSide()));
+    else {var to=other(data.active.side);switchTo(to);msg=T('עברתי לצד '+S(to),'Switched to the '+S(to)+' side')}
+  } else if(act==='stop'){
+    var f=stop(); msg=f?T('שמרתי '+mins(f)+' דקות. בפעם הבאה: '+S(nextSide()),'Saved '+mins(f)+' minutes. Next time: '+S(nextSide()))
+                     :T('אין הנקה פעילה כרגע','No feeding in progress');
+  } else if(act==='which'){
+    msg=data.active?T('מניקה עכשיו מצד '+S(data.active.side),'Feeding now on the '+S(data.active.side)+' side')
+                   :T('עכשיו '+S(nextSide()),'Next is '+S(nextSide()));
+  } else if(act==='last'){
+    var l=data.history[0];
+    msg=l?T(ago(l.end)+', מצד '+S(lastSide(l))+', '+mins(l)+' דקות',ago(l.end,'en')+', '+S(lastSide(l))+' side, '+mins(l)+' minutes')
+         :T('עוד לא נרשמו הנקות','No feedings recorded yet');
+  }
+  if(msg){
+    $('sayText').textContent=msg; $('say').hidden=false;
+    setTimeout(function(){$('say').hidden=true},4000);
+    try{var u=new SpeechSynthesisUtterance(msg);u.lang=lang==='en'?'en-US':'he-IL';speechSynthesis.speak(u)}catch(e){}
+  }
+  history.replaceState(null,'',location.pathname); // שרענון לא יחזור על הפעולה
+}
+$('say').onclick=function(){$('say').hidden=true};
+
+/* ---------- כתמי פרה ---------- */
+(function(){
+  var spots=[[.06,.10,.13,[1,.75,1.15,.8,1.05,.7,.95]],[.92,.04,.10,[.9,1.1,.8,1,.75,1.05]],[.97,.36,.12,[1.1,.8,.95,.7,1.05,.85,1]],
+    [.02,.52,.10,[.85,1.1,.9,.7,1,.8]],[.55,.47,.07,[1,.8,1.1,.75,.9]],[.85,.74,.11,[.8,1.05,.9,1.15,.75,1,.85]],
+    [.12,.86,.12,[1.05,.8,.95,1.1,.7,.9]],[.62,.98,.10,[.9,1.1,.75,1,.85]],[.40,.20,.05,[1,.8,1.1,.85,.95]]];
+  var W=390,H=844,d='';
+  spots.forEach(function(s){var cx=s[0]*W,cy=s[1]*H,R=s[2]*W,w=s[3],n=w.length,pts=[];
+    for(var i=0;i<n;i++){var t=i/n*2*Math.PI;pts.push([cx+R*w[i]*Math.cos(t),cy+R*w[i]*Math.sin(t)])}
+    var m=function(a,b){return [(a[0]+b[0])/2,(a[1]+b[1])/2]},st=m(pts[n-1],pts[0]);
+    d+='M'+st[0].toFixed(1)+' '+st[1].toFixed(1);
+    for(var j=0;j<n;j++){var q=m(pts[j],pts[(j+1)%n]);d+=' Q'+pts[j][0].toFixed(1)+' '+pts[j][1].toFixed(1)+' '+q[0].toFixed(1)+' '+q[1].toFixed(1)}
+    d+='Z'});
+  document.querySelector('#cow path').setAttribute('d',d);
+})();
+
+/* ---------- הפעלה ---------- */
+siri();
+render();
+setInterval(function(){if(data.active)render()},1000);
+setInterval(render,60000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden){data=load();render()}});
+window.addEventListener('storage',function(){data=load();render()});
+})();
+</script>
+</body>
+</html>
