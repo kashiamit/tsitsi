@@ -56,6 +56,9 @@ h1{margin:0;font-size:30px;font-weight:800;color:var(--brand);letter-spacing:-.5
 .badge[hidden]{display:none}
 .badge{display:inline-flex;align-items:center;gap:6px}
 .nurse{width:42px;height:30px;flex:none}
+.side .big[hidden]{display:none}
+.side .big .nurse{width:96px;height:69px}
+.ver{font-size:11px;opacity:.6}
 #stLabel{display:flex;align-items:center;gap:6px}
 #hist{border:0;text-align:inherit;color:inherit;width:100%;display:flex;flex-direction:column;gap:7px;font-size:16px}
 #hist .grab{align-self:center;width:40px;height:5px;border-radius:3px;background:var(--muted);opacity:.35}
@@ -101,11 +104,13 @@ h1{margin:0;font-size:30px;font-weight:800;color:var(--brand);letter-spacing:-.5
   <div class="sides">
     <button class="side" id="right" data-side="right">
       <span class="badge" hidden></span>
+      <span class="big" hidden></span>
       <span class="name">ימין</span>
       <span class="sub"></span>
     </button>
     <button class="side" id="left" data-side="left">
       <span class="badge" hidden></span>
+      <span class="big" hidden></span>
       <span class="name">שמאל</span>
       <span class="sub"></span>
     </button>
@@ -113,7 +118,7 @@ h1{margin:0;font-size:30px;font-weight:800;color:var(--brand);letter-spacing:-.5
 
   <button class="card" id="hist" aria-label="היסטוריית הנקות">
     <span class="grab"></span>
-    <span class="muted" style="font-size:13px">החלקה למעלה להיסטוריה</span>
+    <span class="muted" style="font-size:13px;display:flex;justify-content:space-between"><span>החלקה למעלה להיסטוריה</span><span class="ver">גרסה 1.4</span></span>
     <span id="histRows" style="display:flex;flex-direction:column;gap:7px"></span>
   </button>
 </main>
@@ -131,7 +136,7 @@ h1{margin:0;font-size:30px;font-weight:800;color:var(--brand);letter-spacing:-.5
 (function(){
 'use strict';
 var KEY='tsitsi.v1';
-var NURSE='<svg class="nurse" viewBox="0 0 56 40" aria-hidden="true"><path d="M56 3 C41 3 31 12 31 21.5 C31 31 41 39.5 56 39.5" fill="currentColor" fill-opacity=".28" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="11" cy="35" rx="11" ry="5" fill="currentColor" fill-opacity=".45"/><circle cx="19" cy="21.5" r="11" fill="currentColor"/><path d="M13 11.5 C13.5 7 19 6.5 20.5 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="31.5" cy="31.5" r="3.4" fill="currentColor"/></svg>';
+var NURSE='<svg class="nurse" viewBox="-1 -1 58 42" aria-hidden="true"><path d="M56 3 C41 3 31 12 31 21.5 C31 31 41 39.5 56 39.5" fill="currentColor" fill-opacity=".28" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="11" cy="35" rx="11" ry="5" fill="currentColor" fill-opacity=".45"/><circle cx="19" cy="21.5" r="11" fill="currentColor"/><path d="M13 11.5 C13.5 7 19 6.5 20.5 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="31.5" cy="31.5" r="3.4" fill="currentColor"/></svg>';
 var NAME={right:'ימין',left:'שמאל'}, EN={right:'right',left:'left'};
 var other=function(s){return s==='right'?'left':'right'};
 
@@ -176,6 +181,7 @@ function render(){
     var running=a&&a.side===s, otherRun=a&&!running, rec=!a&&next===s;
     b.classList.toggle('on',!!(running||rec));
     badge.hidden=!(running||rec); if(running)badge.innerHTML=NURSE+'מניקה'; else badge.textContent='עכשיו';
+    var big=b.querySelector('.big'); big.hidden=!running; if(running&&!big.firstChild)big.innerHTML=NURSE;
     sub.textContent=running?clock(Date.now()-a.start)+' · עצירה':otherRun?'החלפת צד':rec?'לחיצה להתחלה':'הצד הקודם';
     b.setAttribute('aria-label',running?'עצירת הנקה מצד '+NAME[s]:otherRun?'החלפה לצד '+NAME[s]:'התחלת הנקה מצד '+NAME[s]+(rec?', הצד המומלץ':''));
   });
