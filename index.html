@@ -46,18 +46,20 @@ h1{margin:0;font-size:30px;font-weight:800;color:var(--brand);letter-spacing:-.5
 #status .big{font-size:22px;font-weight:700;margin-top:4px}
 .sides{display:flex;gap:12px;flex:1;min-height:220px}
 .side{flex:1;border-radius:32px;border:3px solid var(--idleBorder);background:var(--idleBg);color:var(--idleFg);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px 6px;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding:4% 6px 34%;
   transition:transform .08s ease}
 .side:active{transform:scale(.97)}
 .side.on{background:var(--accBg);color:var(--accFg);border-color:var(--accBorder)}
 .side .name{font-size:46px;font-weight:800}
+.side::before,.side::after{content:"";flex:1}
 .side .sub{font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}
 .badge{font-size:15px;font-weight:700;padding:6px 14px;border-radius:999px;background:var(--badgeBg);color:var(--badgeFg)}
 .badge[hidden]{display:none}
 .badge{display:inline-flex;align-items:center;gap:6px}
 .nurse{width:42px;height:30px;flex:none}
 .side .big[hidden]{display:none}
-.side .big .nurse{width:96px;height:69px}
+.side .big .nurse{width:60px;height:43px}
+.side.on .name{line-height:1.05}
 .ver{font-size:11px;opacity:.6}
 #stLabel{display:flex;align-items:center;gap:6px}
 #hist{border:0;text-align:inherit;color:inherit;width:100%;display:flex;flex-direction:column;gap:7px;font-size:16px}
@@ -85,6 +87,40 @@ h1{margin:0;font-size:30px;font-weight:800;color:var(--brand);letter-spacing:-.5
 #sheet .row span:first-child{flex:1}
 .del{border:0;background:transparent;color:var(--muted);font-size:14px;min-height:44px;padding:0 8px}
 .close{border:0;background:transparent;color:var(--brand);font-size:17px;font-weight:700;min-height:44px}
+
+body.pump{--accBg:#1F7A78;--accFg:#FFFFFF;--accBorder:#1F7A78;--badgeFg:#155A58}
+@media (prefers-color-scheme: dark){body.pump{--accBg:#0F2E2D;--accFg:#8FDAD4;--accBorder:#5BB8B2;--badgeBg:#5BB8B2;--badgeFg:#06201F}}
+.mode{display:flex;gap:6px;background:var(--card);border-radius:999px;padding:5px}
+.mode button{flex:1;min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--muted);
+  font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
+.mode button[aria-pressed="true"]{background:var(--accBg);color:var(--accFg)}
+.mode button:disabled{opacity:.55}
+.mode .nurse{width:34px;height:24px}
+.legend{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--muted);margin-top:-6px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;border:1.5px solid currentColor}
+.sw.nurse-sw{background:currentColor;opacity:.55}
+.sw.pump-sw{background:repeating-linear-gradient(135deg,currentColor 0 2px,transparent 2px 5px)}
+.side{position:relative;overflow:hidden;isolation:isolate}
+.side>span:not(.meter){position:relative;z-index:1}
+.meter{position:absolute;inset:auto 0 0 0;height:31%;display:flex;justify-content:center;align-items:flex-end;gap:10px;
+  padding:0 18px 0;z-index:0;pointer-events:none}
+.bar{width:34px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.bar i{display:block;width:100%;border-radius:10px 10px 0 0;transition:height .4s ease}
+.bar.nurse i{background:currentColor;opacity:.2}
+.bar.pump i{background:repeating-linear-gradient(135deg,currentColor 0 3px,transparent 3px 8px);opacity:.38}
+.bar em{font-style:normal;font-size:12px;font-weight:700;opacity:.8;margin-bottom:3px;font-variant-numeric:tabular-nums;order:-1}
+#both{min-height:58px;border-radius:24px;border:3px solid var(--idleBorder);background:var(--idleBg);color:var(--idleFg);
+  font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px}
+#both[hidden]{display:none}
+#both.on{background:var(--accBg);color:var(--accFg);border-color:var(--accBorder)}
+#both small{font-size:15px;font-weight:500}
+.ic{display:inline-flex;align-items:center;gap:6px}
+.ic .nurse{width:28px;height:20px}
+#toast{flex-wrap:wrap;border-radius:26px}
+#chips{display:flex;gap:6px;width:100%;flex-wrap:wrap}
+#chips[hidden]{display:none}
+#chips button{flex:1;min-width:52px;border:2px solid currentColor;border-radius:999px;font-size:16px;min-height:44px;padding:0 6px}
 </style>
 </head>
 <body>
@@ -101,29 +137,38 @@ h1{margin:0;font-size:30px;font-weight:800;color:var(--brand);letter-spacing:-.5
     <div class="big" id="stText"></div>
   </section>
 
+  <div class="mode" role="group" aria-label="מצב">
+    <button id="m-nurse" aria-pressed="true"><svg class="nurse" viewBox="-1 -1 58 42" aria-hidden="true"><path d="M56 3 C41 3 31 12 31 21.5 C31 31 41 39.5 56 39.5" fill="currentColor" fill-opacity=".28" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="11" cy="35" rx="11" ry="5" fill="currentColor" fill-opacity=".45"/><circle cx="19" cy="21.5" r="11" fill="currentColor"/><path d="M13 11.5 C13.5 7 19 6.5 20.5 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="31.5" cy="31.5" r="3.4" fill="currentColor"/></svg>הנקה</button>
+    <button id="m-pump" aria-pressed="false"><svg class="nurse" viewBox="-1 -1 58 42" aria-hidden="true"><path d="M3 6 C14 12 20 15 26 15.5 L26 24.5 C20 25 14 28 3 34 Z" fill="currentColor" fill-opacity=".3" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><rect x="26" y="16" width="7" height="8" fill="currentColor"/><rect x="33" y="8" width="17" height="30" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="35.5" y="22" width="12" height="13.5" rx="2" fill="currentColor"/><rect x="37" y="3" width="9" height="5" rx="1.5" fill="currentColor"/></svg>שאיבה</button>
+  </div>
+  <div class="legend" aria-hidden="true"><span><i class="sw nurse-sw"></i>הנקה</span><span><i class="sw pump-sw"></i>שאיבה</span><span>זמן לכל צד ב־24 שעות</span></div>
+
   <div class="sides">
     <button class="side" id="right" data-side="right">
       <span class="badge" hidden></span>
       <span class="big" hidden></span>
       <span class="name">ימין</span>
       <span class="sub"></span>
+      <span class="meter" aria-hidden="true"><span class="bar nurse"><em></em><i></i></span><span class="bar pump"><em></em><i></i></span></span>
     </button>
     <button class="side" id="left" data-side="left">
       <span class="badge" hidden></span>
       <span class="big" hidden></span>
       <span class="name">שמאל</span>
       <span class="sub"></span>
+      <span class="meter" aria-hidden="true"><span class="bar nurse"><em></em><i></i></span><span class="bar pump"><em></em><i></i></span></span>
     </button>
   </div>
+  <button id="both" hidden>שני הצדדים <small id="bothSub"></small></button>
 
-  <button class="card" id="hist" aria-label="היסטוריית הנקות">
+  <button class="card" id="hist" aria-label="היסטוריה">
     <span class="grab"></span>
-    <span class="muted" style="font-size:13px;display:flex;justify-content:space-between"><span>החלקה למעלה להיסטוריה</span><span class="ver">גרסה 1.4</span></span>
+    <span class="muted" style="font-size:13px;display:flex;justify-content:space-between"><span>החלקה למעלה להיסטוריה</span><span class="ver">גרסה 1.5</span></span>
     <span id="histRows" style="display:flex;flex-direction:column;gap:7px"></span>
   </button>
 </main>
 
-<div id="toast" role="status" hidden><span id="toastText"></span><button id="undo">ביטול</button></div>
+<div id="toast" role="status" hidden><span id="toastText"></span><button id="undo">ביטול</button><div id="chips" hidden><button data-ml="30">30</button><button data-ml="60">60</button><button data-ml="90">90</button><button data-ml="120">120</button><button data-ml="150">150</button></div></div>
 <div id="say" hidden><div><div id="sayText"></div><div style="font-size:15px;font-weight:500;margin-top:14px;color:var(--muted)">לחיצה להשמעה · Tap to hear</div></div></div>
 <div id="sheet" hidden>
   <div class="panel" role="dialog" aria-label="היסטוריה">
@@ -135,85 +180,142 @@ h1{margin:0;font-size:30px;font-weight:800;color:var(--brand);letter-spacing:-.5
 <script>
 (function(){
 'use strict';
-var KEY='tsitsi.v1';
+var KEY='tsitsi.v1', DAY=864e5;
 var NURSE='<svg class="nurse" viewBox="-1 -1 58 42" aria-hidden="true"><path d="M56 3 C41 3 31 12 31 21.5 C31 31 41 39.5 56 39.5" fill="currentColor" fill-opacity=".28" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="11" cy="35" rx="11" ry="5" fill="currentColor" fill-opacity=".45"/><circle cx="19" cy="21.5" r="11" fill="currentColor"/><path d="M13 11.5 C13.5 7 19 6.5 20.5 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="31.5" cy="31.5" r="3.4" fill="currentColor"/></svg>';
-var NAME={right:'ימין',left:'שמאל'}, EN={right:'right',left:'left'};
+var PUMP='<svg class="nurse" viewBox="-1 -1 58 42" aria-hidden="true">'+
+  '<path d="M3 6 C14 12 20 15 26 15.5 L26 24.5 C20 25 14 28 3 34 Z" fill="currentColor" fill-opacity=".3" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>'+
+  '<rect x="26" y="16" width="7" height="8" fill="currentColor"/>'+
+  '<rect x="33" y="8" width="17" height="30" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/>'+
+  '<rect x="35.5" y="22" width="12" height="13.5" rx="2" fill="currentColor"/>'+
+  '<rect x="37" y="3" width="9" height="5" rx="1.5" fill="currentColor"/></svg>';
+var NAME={right:'ימין',left:'שמאל',both:'שני הצדדים'}, EN={right:'right',left:'left',both:'both sides'};
 var other=function(s){return s==='right'?'left':'right'};
 
 /* ---------- נתונים ---------- */
-function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.history)return d}catch(e){}return {history:[],active:null}}
+function load(){var d;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(!d||!d.history)d={history:[],active:null};
+  if(!d.mode)d.mode='nurse';
+  d.history.forEach(function(f){if(!f.kind)f.kind='nurse'});
+  if(d.active){if(!d.active.kind)d.active.kind='nurse';
+    if(!d.active.segs)d.active.segs=[{side:d.active.side,start:d.active.start}]}
+  return d}
 function save(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
 var data=load();
-function lastSide(f){return f.sides[f.sides.length-1]}
-function mins(f){return Math.max(1,Math.round((f.end-f.start)/60000))}
-function nextSide(){var l=data.history[0];return l?other(lastSide(l)):'right'} // תמיד הצד שלא היה בפעם האחרונה
 
-function start(s){data.active={start:Date.now(),side:s,sides:[s]};save(data)}
-function switchTo(s){var a=data.active;if(!a||a.side===s)return;a.side=s;a.sides.push(s);save(data)}
-function stop(){var a=data.active;if(!a)return null;var f={id:String(Date.now()),start:a.start,end:Date.now(),sides:a.sides};
-  data.history.unshift(f);data.history=data.history.slice(0,1000);data.active=null;save(data);return f}
+// קטעי זמן לפי צד. רשומות ישנות בלי segs מתחלקות שווה בין הצדדים
+function segsOf(f){if(f.segs)return f.segs;var n=f.sides.length,d=(f.end-f.start)/n;
+  return f.sides.map(function(s,i){return {side:s,start:f.start+i*d,end:f.start+(i+1)*d}})}
+function lastSide(f){var g=segsOf(f);return g[g.length-1].side}
+function mins(f){return Math.max(1,Math.round((f.end-f.start)/60000))}
+// תמיד הצד שלא היה בפעם האחרונה (שאיבה משני הצדדים לא משנה את ההמלצה)
+function nextSide(){for(var i=0;i<data.history.length;i++){var l=lastSide(data.history[i]);if(l!=='both')return other(l)}return 'right'}
+
+function start(s,kind){var t=Date.now();data.active={kind:kind,start:t,side:s,segs:[{side:s,start:t}]};save(data)}
+function switchTo(s){var a=data.active;if(!a||a.side===s)return;a.side=s;a.segs.push({side:s,start:Date.now()});save(data)}
+function stop(){var a=data.active;if(!a)return null;var t=Date.now();
+  var segs=a.segs.map(function(g,i){return {side:g.side,start:g.start,end:i<a.segs.length-1?a.segs[i+1].start:t}});
+  var f={id:String(t),kind:a.kind,start:a.start,end:t,sides:segs.map(function(g){return g.side}),segs:segs};
+  data.history.unshift(f);data.history=data.history.slice(0,2000);data.active=null;save(data);return f}
 function undoStop(f){data.history=data.history.filter(function(x){return x.id!==f.id});
-  data.active={start:f.start,side:lastSide(f),sides:f.sides};save(data)}
+  var segs=segsOf(f).map(function(g){return {side:g.side,start:g.start}});
+  data.active={kind:f.kind,start:f.start,side:segs[segs.length-1].side,segs:segs};save(data)}
+function setMl(id,ml){data.history.forEach(function(f){if(f.id===id)f.ml=ml});save(data)}
 function del(id){data.history=data.history.filter(function(x){return x.id!==id});save(data)}
+
+/* ---------- מד חלב: דקות לכל שד ב-24 השעות האחרונות ---------- */
+function meter(){var now=Date.now(),from=now-DAY,r={right:{nurse:0,pump:0},left:{nurse:0,pump:0}};
+  function add(kind,g){var s=Math.max(g.start,from),e=Math.min(g.end,now);if(e<=s)return;
+    (g.side==='both'?['right','left']:[g.side]).forEach(function(x){r[x][kind]+=e-s})}
+  data.history.forEach(function(f){if(f.end<from)return;segsOf(f).forEach(function(g){add(f.kind,g)})});
+  var a=data.active;if(a)a.segs.forEach(function(g,i){add(a.kind,{side:g.side,start:g.start,end:i<a.segs.length-1?a.segs[i+1].start:now})});
+  return r}
 
 /* ---------- עזרים ---------- */
 function two(n){return (n<10?'0':'')+n}
 function clock(ms){var s=Math.max(0,Math.floor(ms/1000));return two(Math.floor(s/60))+':'+two(s%60)}
 function hhmm(t){var d=new Date(t);return two(d.getHours())+':'+two(d.getMinutes())}
+function dur(ms){var m=Math.round(ms/60000);if(m<60)return m+'′';return Math.floor(m/60)+':'+two(m%60)}
 function ago(t,lang){var m=Math.max(0,Math.round((Date.now()-t)/60000));
   if(lang==='en'){if(m<1)return 'just now';if(m<60)return m+' min ago';var h=Math.floor(m/60),r=m%60;return h+(r?':'+two(r):'')+' h ago'}
   if(m<1)return 'ממש עכשיו';if(m<60)return 'לפני '+m+' דק׳';var h2=Math.floor(m/60),r2=m%60;return 'לפני '+h2+(r2?':'+two(r2):'')+' ש׳'}
-function isToday(t){var a=new Date(t),b=new Date();return a.toDateString()===b.toDateString()}
+function isToday(t){return new Date(t).toDateString()===new Date().toDateString()}
 function buzz(){try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
+function sumLine(list){var n=0,p=0,ml=0;list.forEach(function(f){if(f.kind==='pump'){p++;ml+=f.ml||0}else n++});
+  var out=[n+' הנקות'];if(p)out.push(p+' שאיבות');if(ml)out.push(ml+' מ״ל');return out.join(' · ')}
+function sidesText(f){var seen=[];segsOf(f).forEach(function(g){if(seen[seen.length-1]!==g.side)seen.push(g.side)});
+  return seen.map(function(s){return NAME[s]}).join(' ← ')}
 
 /* ---------- תצוגה ---------- */
 var $=function(id){return document.getElementById(id)};
 function render(){
-  var a=data.active, next=nextSide();
-  $('today').textContent='היום · '+data.history.filter(function(f){return isToday(f.start)}).length+' הנקות';
-  if(a){$('stLabel').innerHTML=NURSE+'מניקה עכשיו';$('stText').textContent='צד '+NAME[a.side]+' · '+clock(Date.now()-a.start)}
-  else if(data.history[0]){var l=data.history[0];$('stLabel').textContent='הנקה אחרונה';
-    $('stText').textContent=NAME[lastSide(l)]+' · '+ago(l.end)+' · '+mins(l)+' דק׳'}
-  else{$('stLabel').textContent='ברוכה הבאה';$('stText').textContent='לחיצה על צד מתחילה הנקה'}
+  var a=data.active, next=nextSide(), kind=a?a.kind:data.mode, pump=kind==='pump';
+  document.body.classList.toggle('pump',pump);
+  $('today').textContent='היום · '+sumLine(data.history.filter(function(f){return isToday(f.start)}));
 
+  ['nurse','pump'].forEach(function(k){var b=$('m-'+k);b.setAttribute('aria-pressed',String(data.mode===k));b.disabled=!!a});
+
+  if(a){$('stLabel').innerHTML=(pump?PUMP+'שואבת עכשיו':NURSE+'מניקה עכשיו');
+    $('stText').textContent=NAME[a.side]+' · '+clock(Date.now()-a.start)}
+  else if(data.history[0]){var l=data.history[0];$('stLabel').textContent=l.kind==='pump'?'שאיבה אחרונה':'הנקה אחרונה';
+    $('stText').textContent=NAME[lastSide(l)]+' · '+ago(l.end)+' · '+mins(l)+' דק׳'+(l.ml?' · '+l.ml+' מ״ל':'')}
+  else{$('stLabel').textContent='ברוכה הבאה';$('stText').textContent='לחיצה על צד מתחילה';}
+
+  var m=meter(), max=Math.max(m.right.nurse,m.right.pump,m.left.nurse,m.left.pump);
   ['right','left'].forEach(function(s){
-    var b=$(s), badge=b.querySelector('.badge'), sub=b.querySelector('.sub');
-    var running=a&&a.side===s, otherRun=a&&!running, rec=!a&&next===s;
+    var b=$(s), badge=b.querySelector('.badge'), sub=b.querySelector('.sub'), big=b.querySelector('.big');
+    var running=a&&(a.side===s||a.side==='both'), otherRun=a&&!running, rec=!a&&next===s;
     b.classList.toggle('on',!!(running||rec));
-    badge.hidden=!(running||rec); if(running)badge.innerHTML=NURSE+'מניקה'; else badge.textContent='עכשיו';
-    var big=b.querySelector('.big'); big.hidden=!running; if(running&&!big.firstChild)big.innerHTML=NURSE;
+    badge.hidden=!(running||rec);
+    if(running)badge.innerHTML=(pump?PUMP+'שואבת':NURSE+'מניקה'); else badge.textContent='עכשיו';
+    big.hidden=!running; if(running)big.innerHTML=pump?PUMP:NURSE;
     sub.textContent=running?clock(Date.now()-a.start)+' · עצירה':otherRun?'החלפת צד':rec?'לחיצה להתחלה':'הצד הקודם';
-    b.setAttribute('aria-label',running?'עצירת הנקה מצד '+NAME[s]:otherRun?'החלפה לצד '+NAME[s]:'התחלת הנקה מצד '+NAME[s]+(rec?', הצד המומלץ':''));
+    var verb=pump?'שאיבה':'הנקה';
+    b.setAttribute('aria-label',running?'עצירת '+verb+' מצד '+NAME[s]:otherRun?'החלפה לצד '+NAME[s]:'התחלת '+verb+' מצד '+NAME[s]+(rec?', הצד המומלץ':''));
+    ['nurse','pump'].forEach(function(k){var bar=b.querySelector('.bar.'+k),v=m[s][k];
+      bar.querySelector('i').style.height=(max?Math.round(v/max*100):0)+'%';
+      bar.querySelector('em').textContent=v>=30000?dur(v):'';});
   });
+  $('both').hidden=!(pump);
+  $('both').classList.toggle('on',!!(a&&a.side==='both'));
+  $('bothSub').textContent=a&&a.side==='both'?clock(Date.now()-a.start)+' · עצירה':a?'מעבר לשני הצדדים':'שאיבה משני הצדדים';
 
   var rows=data.history.slice(0,3).map(function(f){
-    return '<span class="row"><b>'+NAME[lastSide(f)]+'</b><span class="muted">'+mins(f)+' דק׳</span><span>'+hhmm(f.start)+'</span></span>'});
-  $('histRows').innerHTML=rows.length?rows.join(''):'<span class="muted">עוד אין הנקות</span>';
+    return '<span class="row"><b class="ic">'+(f.kind==='pump'?PUMP:NURSE)+sidesText(f)+'</b><span class="muted">'+mins(f)+' דק׳'+(f.ml?' · '+f.ml+' מ״ל':'')+'</span><span>'+hhmm(f.start)+'</span></span>'});
+  $('histRows').innerHTML=rows.length?rows.join(''):'<span class="muted">עוד אין רשומות</span>';
 }
 
 /* ---------- לחיצות ---------- */
 var toastTimer=null, lastStopped=null;
-function showToast(f){lastStopped=f;$('toastText').textContent='נשמר · '+mins(f)+' דק׳ · '+NAME[lastSide(f)];
-  $('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){$('toast').hidden=true},5000)}
-function tap(s){buzz();data=load();
-  if(data.active&&data.active.side===s){var f=stop();if(f)showToast(f)}
-  else if(data.active){switchTo(s)} else {start(s)}
+function hideToast(){$('toast').hidden=true;lastStopped=null}
+function showToast(f){lastStopped=f;
+  $('toastText').textContent='נשמר · '+mins(f)+' דק׳ · '+sidesText(f)+(f.kind==='pump'?' · כמה מ״ל?':'');
+  $('chips').hidden=f.kind!=='pump';
+  $('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,f.kind==='pump'?15000:5000)}
+function tap(s){buzz();data=load();var a=data.active;
+  if(a&&a.side===s){var f=stop();if(f)showToast(f)}
+  else if(a){switchTo(s)} else {start(s,data.mode)}
   render()}
 $('right').onclick=function(){tap('right')};
 $('left').onclick=function(){tap('left')};
-$('undo').onclick=function(){if(lastStopped){undoStop(lastStopped);lastStopped=null}$('toast').hidden=true;render()};
+$('both').onclick=function(){tap('both')};
+$('m-nurse').onclick=function(){data.mode='nurse';save(data);buzz();render()};
+$('m-pump').onclick=function(){data.mode='pump';save(data);buzz();render()};
+$('undo').onclick=function(){if(lastStopped)undoStop(lastStopped);hideToast();render()};
+$('chips').onclick=function(e){var ml=e.target.getAttribute&&e.target.getAttribute('data-ml');
+  if(ml&&lastStopped){setMl(lastStopped.id,+ml);$('toastText').textContent='נשמר · '+ml+' מ״ל';$('chips').hidden=true;
+    clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,2500);render()}};
 
 /* ---------- היסטוריה ---------- */
 function openSheet(){
   var groups={},order=[];
   data.history.forEach(function(f){var k=new Date(f.start).toDateString();if(!groups[k]){groups[k]=[];order.push(k)}groups[k].push(f)});
-  var y=new Date(Date.now()-864e5).toDateString();
+  var y=new Date(Date.now()-DAY).toDateString();
   var html=order.map(function(k){
     var t=k===new Date().toDateString()?'היום':k===y?'אתמול':new Date(k).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
-    return '<h3>'+t+' · '+groups[k].length+' הנקות</h3>'+groups[k].map(function(f){
-      return '<div class="row"><span>'+f.sides.map(function(s){return NAME[s]}).join(' ← ')+'</span><span class="muted">'+mins(f)+' דק׳</span><span>'+hhmm(f.start)+'</span><button class="del" data-id="'+f.id+'" aria-label="מחיקה">מחיקה</button></div>'}).join('')
+    return '<h3>'+t+' · '+sumLine(groups[k])+'</h3>'+groups[k].map(function(f){
+      return '<div class="row"><span class="ic">'+(f.kind==='pump'?PUMP:NURSE)+sidesText(f)+'</span><span class="muted">'+mins(f)+' דק׳'+(f.ml?' · '+f.ml+' מ״ל':'')+'</span><span>'+hhmm(f.start)+'</span><button class="del" data-id="'+f.id+'">מחיקה</button></div>'}).join('')
   }).join('');
-  $('sheetBody').innerHTML=html||'<p class="muted">עוד אין הנקות</p>';
+  $('sheetBody').innerHTML=html||'<p class="muted">עוד אין רשומות</p>';
   $('sheet').hidden=false}
 $('hist').onclick=openSheet;
 var ty=null;$('hist').addEventListener('touchstart',function(e){ty=e.touches[0].clientY},{passive:true});
@@ -221,36 +323,39 @@ $('hist').addEventListener('touchend',function(e){if(ty!==null&&ty-e.changedTouc
 $('closeSheet').onclick=function(){$('sheet').hidden=true};
 $('sheet').onclick=function(e){if(e.target.id==='sheet')$('sheet').hidden=true};
 $('sheetBody').onclick=function(e){var id=e.target.getAttribute&&e.target.getAttribute('data-id');
-  if(id&&confirm('למחוק את ההנקה הזאת?')){del(id);render();openSheet()}};
+  if(id&&confirm('למחוק את הרשומה הזאת?')){del(id);render();openSheet()}};
 
-function speak(t,lang){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=lang==='en'?'en-US':'he-IL';speechSynthesis.speak(u)}catch(e){}}
 /* ---------- Siri: קיצורים שפותחים כתובת עם פעולה ---------- */
-// ?a=right|left|switch|stop|which|last  ו- &lang=en לתשובות באנגלית
+// ?a=right|left|pump-right|pump-left|pump-both|switch|stop|which|last  ו-&lang=en לתשובות באנגלית
+function speak(t,lang){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=lang==='en'?'en-US':'he-IL';speechSynthesis.speak(u)}catch(e){}}
 function siri(){
   var p=new URLSearchParams(location.search), act=p.get('a'); if(!act)return;
   var lang=(p.get('lang')||'he').slice(0,2)==='en'?'en':'he';
   var T=function(he,en){return lang==='en'?en:he};
   var S=function(s){return lang==='en'?EN[s]:NAME[s]};
-  data=load(); var msg='';
-  if(act==='right'||act==='left'){
-    if(data.active&&data.active.side===act) msg=T('כבר מניקה מצד '+S(act),'Already feeding on the '+S(act)+' side');
-    else if(data.active){switchTo(act);msg=T('עברתי לצד '+S(act),'Switched to the '+S(act)+' side')}
-    else {start(act);msg=T('התחלתי הנקה מצד '+S(act),'Started feeding on the '+S(act)+' side')}
+  data=load(); var msg='', a=data.active;
+  var kind=act.indexOf('pump-')===0?'pump':'nurse', side=act.replace('pump-','');
+  var verbHe=kind==='pump'?'שאיבה':'הנקה', verbEn=kind==='pump'?'pumping':'feeding';
+  if(side==='right'||side==='left'||side==='both'){
+    if(a&&a.side===side) msg=T('כבר '+(a.kind==='pump'?'שואבת':'מניקה')+' מ'+S(side),'Already on '+(side==='both'?'both sides':'the '+S(side)+' side'));
+    else if(a){switchTo(side);msg=T('עברתי ל'+S(side),'Switched to '+(side==='both'?'both sides':'the '+S(side)+' side'))}
+    else {start(side,kind);msg=T('התחלתי '+verbHe+' מ'+(side==='both'?S(side):'צד '+S(side)),'Started '+verbEn+' on '+(side==='both'?'both sides':'the '+S(side)+' side'))}
   } else if(act==='switch'){
-    if(!data.active) msg=T('אין הנקה פעילה. עכשיו '+S(nextSide()),'No feeding in progress. Next is '+S(nextSide()));
-    else {var to=other(data.active.side);switchTo(to);msg=T('עברתי לצד '+S(to),'Switched to the '+S(to)+' side')}
+    if(!a) msg=T('אין הנקה פעילה. להניק מצד '+S(nextSide()),'Nothing in progress. Feed on the '+S(nextSide())+' side');
+    else {var to=a.side==='both'?'right':other(a.side);switchTo(to);msg=T('עברתי לצד '+S(to),'Switched to the '+S(to)+' side')}
   } else if(act==='stop'){
     var f=stop(); msg=f?T('שמרתי '+mins(f)+' דקות. בפעם הבאה: '+S(nextSide()),'Saved '+mins(f)+' minutes. Next time: '+S(nextSide()))
-                     :T('אין הנקה פעילה כרגע','No feeding in progress');
+                     :T('אין הנקה פעילה כרגע','Nothing in progress');
   } else if(act==='which'){
-    if(data.active) msg=T('מניקה עכשיו מצד '+S(data.active.side),'Feeding now on the '+S(data.active.side)+' side');
-    else if(data.history[0]){var ls=lastSide(data.history[0]);
-      msg=T('להניק מצד '+S(nextSide())+'. בפעם האחרונה הניקו מצד '+S(ls),'Feed on the '+S(nextSide())+' side. Last time was the '+S(ls)+' side');}
-    else msg=T('להניק מצד '+S(nextSide()),'Feed on the '+S(nextSide())+' side');
+    if(a) msg=T((a.kind==='pump'?'שואבת':'מניקה')+' עכשיו מ'+(a.side==='both'?S('both'):'צד '+S(a.side)),(a.kind==='pump'?'Pumping':'Feeding')+' now on '+(a.side==='both'?'both sides':'the '+S(a.side)+' side'));
+    else {var h=data.history.filter(function(f){return lastSide(f)!=='both'})[0];
+      msg=h?T('להניק מצד '+S(nextSide())+'. בפעם האחרונה מצד '+S(lastSide(h)),'Feed on the '+S(nextSide())+' side. Last time was the '+S(lastSide(h))+' side')
+           :T('להניק מצד '+S(nextSide()),'Feed on the '+S(nextSide())+' side')}
   } else if(act==='last'){
     var l=data.history[0];
-    msg=l?T(ago(l.end)+', מצד '+S(lastSide(l))+', '+mins(l)+' דקות',ago(l.end,'en')+', '+S(lastSide(l))+' side, '+mins(l)+' minutes')
-         :T('עוד לא נרשמו הנקות','No feedings recorded yet');
+    msg=l?T((l.kind==='pump'?'שאיבה ':'הנקה ')+ago(l.end)+', '+(lastSide(l)==='both'?S('both'):'מצד '+S(lastSide(l)))+', '+mins(l)+' דקות',
+            (l.kind==='pump'?'Pumped ':'Fed ')+ago(l.end,'en')+', '+(lastSide(l)==='both'?'both sides':S(lastSide(l))+' side')+', '+mins(l)+' minutes')
+         :T('עוד לא נרשמו הנקות','Nothing recorded yet');
   }
   if(msg){
     $('sayText').textContent=msg; $('say').hidden=false;
@@ -258,7 +363,7 @@ function siri(){
     speak(msg,lang);
     $('say').onclick=function(){speak(msg,lang);setTimeout(function(){$('say').hidden=true},2500)};
   }
-  history.replaceState(null,'',location.pathname); // שרענון לא יחזור על הפעולה
+  history.replaceState(null,'',location.pathname);
 }
 
 /* ---------- כתמי פרה ---------- */

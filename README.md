@@ -1,6 +1,6 @@
 # ציצי
 
-מעקב הנקה פשוט לאייפון, כאפליקציית רשת: שני כפתורים גדולים, ותמיד רואים מאיזה צד להניק.
+מעקב הנקה ושאיבה פשוט לאייפון, כאפליקציית רשת: שני כפתורים גדולים, ותמיד רואים מאיזה צד להניק. מד חלב ברקע הכפתורים מראה כמה זמן כל שד הניק ושאב ב-24 השעות האחרונות.
 
 **התקנה באייפון:** פותחים את https://kashiamit.github.io/tsitsi/ ב-Safari → שיתוף → **הוסף למסך הבית**.
 
@@ -16,6 +16,9 @@
 | ציצי סיימתי | Tsitsi done | `https://kashiamit.github.io/tsitsi/?a=stop` |
 | ציצי איזה צד | Tsitsi which side | `https://kashiamit.github.io/tsitsi/?a=which` |
 | ציצי הנקה אחרונה | Tsitsi last feeding | `https://kashiamit.github.io/tsitsi/?a=last` |
+| ציצי שאיבה ימין | Tsitsi pump right | `https://kashiamit.github.io/tsitsi/?a=pump-right` |
+| ציצי שאיבה שמאל | Tsitsi pump left | `https://kashiamit.github.io/tsitsi/?a=pump-left` |
+| ציצי שאיבה כפולה | Tsitsi pump both | `https://kashiamit.github.io/tsitsi/?a=pump-both` |
 
 בקיצורים באנגלית מוסיפים לכתובת `&lang=en`, והתשובה תהיה באנגלית.
 
