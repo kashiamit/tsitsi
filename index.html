@@ -119,7 +119,7 @@ h1{margin:0;font-size:30px;font-weight:800;color:var(--brand);letter-spacing:-.5
 </main>
 
 <div id="toast" role="status" hidden><span id="toastText"></span><button id="undo">ביטול</button></div>
-<div id="say" hidden><div id="sayText"></div></div>
+<div id="say" hidden><div><div id="sayText"></div><div style="font-size:15px;font-weight:500;margin-top:14px;color:var(--muted)">לחיצה להשמעה · Tap to hear</div></div></div>
 <div id="sheet" hidden>
   <div class="panel" role="dialog" aria-label="היסטוריה">
     <h2>היסטוריה <button class="close" id="closeSheet">סגירה</button></h2>
@@ -217,6 +217,7 @@ $('sheet').onclick=function(e){if(e.target.id==='sheet')$('sheet').hidden=true};
 $('sheetBody').onclick=function(e){var id=e.target.getAttribute&&e.target.getAttribute('data-id');
   if(id&&confirm('למחוק את ההנקה הזאת?')){del(id);render();openSheet()}};
 
+function speak(t,lang){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=lang==='en'?'en-US':'he-IL';speechSynthesis.speak(u)}catch(e){}}
 /* ---------- Siri: קיצורים שפותחים כתובת עם פעולה ---------- */
 // ?a=right|left|switch|stop|which|last  ו- &lang=en לתשובות באנגלית
 function siri(){
@@ -236,8 +237,10 @@ function siri(){
     var f=stop(); msg=f?T('שמרתי '+mins(f)+' דקות. בפעם הבאה: '+S(nextSide()),'Saved '+mins(f)+' minutes. Next time: '+S(nextSide()))
                      :T('אין הנקה פעילה כרגע','No feeding in progress');
   } else if(act==='which'){
-    msg=data.active?T('מניקה עכשיו מצד '+S(data.active.side),'Feeding now on the '+S(data.active.side)+' side')
-                   :T('עכשיו '+S(nextSide()),'Next is '+S(nextSide()));
+    if(data.active) msg=T('מניקה עכשיו מצד '+S(data.active.side),'Feeding now on the '+S(data.active.side)+' side');
+    else if(data.history[0]){var ls=lastSide(data.history[0]);
+      msg=T('להניק מצד '+S(nextSide())+'. בפעם האחרונה הניקו מצד '+S(ls),'Feed on the '+S(nextSide())+' side. Last time was the '+S(ls)+' side');}
+    else msg=T('להניק מצד '+S(nextSide()),'Feed on the '+S(nextSide())+' side');
   } else if(act==='last'){
     var l=data.history[0];
     msg=l?T(ago(l.end)+', מצד '+S(lastSide(l))+', '+mins(l)+' דקות',ago(l.end,'en')+', '+S(lastSide(l))+' side, '+mins(l)+' minutes')
@@ -245,12 +248,12 @@ function siri(){
   }
   if(msg){
     $('sayText').textContent=msg; $('say').hidden=false;
-    setTimeout(function(){$('say').hidden=true},4000);
-    try{var u=new SpeechSynthesisUtterance(msg);u.lang=lang==='en'?'en-US':'he-IL';speechSynthesis.speak(u)}catch(e){}
+    setTimeout(function(){$('say').hidden=true},8000);
+    speak(msg,lang);
+    $('say').onclick=function(){speak(msg,lang);setTimeout(function(){$('say').hidden=true},2500)};
   }
   history.replaceState(null,'',location.pathname); // שרענון לא יחזור על הפעולה
 }
-$('say').onclick=function(){$('say').hidden=true};
 
 /* ---------- כתמי פרה ---------- */
 (function(){
