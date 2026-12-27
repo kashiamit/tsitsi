@@ -127,7 +127,7 @@ h1{margin:0;font-size:30px;font-weight:800;color:var(--brand);letter-spacing:-.5
 <script>
 (function(){
 'use strict';
-var KEY='tsitsi.v1', SHORT=5*60*1000;
+var KEY='tsitsi.v1';
 var NAME={right:'ימין',left:'שמאל'}, EN={right:'right',left:'left'};
 var other=function(s){return s==='right'?'left':'right'};
 
@@ -137,7 +137,7 @@ function save(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
 var data=load();
 function lastSide(f){return f.sides[f.sides.length-1]}
 function mins(f){return Math.max(1,Math.round((f.end-f.start)/60000))}
-function nextSide(){var l=data.history[0];if(!l)return 'right';return (l.end-l.start)<SHORT?lastSide(l):other(lastSide(l))}
+function nextSide(){var l=data.history[0];return l?other(lastSide(l)):'right'} // תמיד הצד שלא היה בפעם האחרונה
 
 function start(s){data.active={start:Date.now(),side:s,sides:[s]};save(data)}
 function switchTo(s){var a=data.active;if(!a||a.side===s)return;a.side=s;a.sides.push(s);save(data)}
