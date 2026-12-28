@@ -49,7 +49,7 @@ h1{margin:0;font-size:30px;font-weight:800;color:var(--brand);letter-spacing:-.5
 .card{background:var(--card);border-radius:20px;padding:14px 18px}
 #status .label{font-size:14px;color:var(--muted)}
 #status .big{font-size:22px;font-weight:700;margin-top:4px}
-#stLabel{display:flex;align-items:center;gap:6px}
+#stLabel{display:flex;align-items:center;gap:6px;min-height:30px}
 
 .mode{display:flex;gap:6px;background:var(--card);border-radius:999px;padding:5px}
 .mode button{flex:1;min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--muted);
@@ -71,11 +71,11 @@ h1{margin:0;font-size:30px;font-weight:800;color:var(--brand);letter-spacing:-.5
 .side:active{transform:scale(.97)}
 .side.on{background:var(--accBg);color:var(--accFg);border-color:var(--accBorder)}
 .side>span:not(.meter):not(.cowfx){position:relative;z-index:1}
-.side .name{font-size:46px;font-weight:800}
-.side.on .name{line-height:1.05}
+.side .name{font-size:46px;font-weight:800;line-height:1.1}
 .side .sub{font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}
 .badge{font-size:15px;font-weight:700;padding:6px 14px;border-radius:999px;background:var(--badgeBg);color:var(--badgeFg);display:inline-flex;align-items:center;gap:6px}
-.badge[hidden],.side .big[hidden]{display:none}
+.side .off{visibility:hidden}
+.side .big{height:43px;display:flex;align-items:center}
 .nurse{width:42px;height:30px;flex:none}
 .side .big .nurse{width:60px;height:43px}
 .meter{position:absolute;inset:auto 0 0 0;height:31%;display:flex;justify-content:center;align-items:flex-end;gap:10px;padding:0 18px;z-index:0;pointer-events:none}
@@ -92,7 +92,7 @@ body.running .side.on .cowfx,body.running #both.on .cowfx{opacity:.16;animation:
 
 #both{position:relative;overflow:hidden;min-height:58px;border-radius:24px;border:3px solid var(--idleBorder);background:var(--idleBg);color:var(--idleFg);
   font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px}
-#both[hidden]{display:none}
+#both.off{visibility:hidden}
 #both.on{background:var(--accBg);color:var(--accFg);border-color:var(--accBorder)}
 #both small{font-size:15px;font-weight:500}
 
@@ -158,6 +158,8 @@ input[type=date],input[type=time],input[type=number]{font:inherit;font-size:17px
 .cmd b{font-size:16px}
 .cmd span{font-size:13px;color:var(--muted)}
 .copy{border:2px solid var(--idleBorder);background:transparent;color:var(--brand);border-radius:999px;min-height:40px;padding:0 12px;font-size:14px;font-weight:700;flex:none}
+.danger{width:100%;min-height:50px;border-radius:16px;border:2px solid #C0392B;background:transparent;color:#C0392B;font-size:17px;font-weight:800}
+.danger:disabled{opacity:.45}
 .steps{margin:6px 0 0;padding-inline-start:20px;font-size:15px;line-height:1.55}
 </style>
 </head>
@@ -186,27 +188,27 @@ input[type=date],input[type=time],input[type=number]{font:inherit;font-size:17px
 
   <div class="sides">
     <button class="side" id="right">
-      <span class="badge" hidden></span>
-      <span class="big" hidden></span>
+      <span class="badge off"></span>
+      <span class="big off"></span>
       <span class="name">ימין</span>
       <span class="sub"></span>
       <span class="cowfx" aria-hidden="true"></span>
       <span class="meter" aria-hidden="true"><span class="bar nurse"><em></em><i></i></span><span class="bar pump"><em></em><i></i></span></span>
     </button>
     <button class="side" id="left">
-      <span class="badge" hidden></span>
-      <span class="big" hidden></span>
+      <span class="badge off"></span>
+      <span class="big off"></span>
       <span class="name">שמאל</span>
       <span class="sub"></span>
       <span class="cowfx" aria-hidden="true"></span>
       <span class="meter" aria-hidden="true"><span class="bar nurse"><em></em><i></i></span><span class="bar pump"><em></em><i></i></span></span>
     </button>
   </div>
-  <button id="both" hidden><span class="cowfx" aria-hidden="true"></span><span style="position:relative">שני הצדדים <small id="bothSub"></small></span></button>
+  <button id="both" class="off"><span class="cowfx" aria-hidden="true"></span><span style="position:relative">שני הצדדים <small id="bothSub"></small></span></button>
 
   <button class="card" id="hist" aria-label="היסטוריה">
     <span class="grab"></span>
-    <span class="muted" style="font-size:13px;display:flex;justify-content:space-between"><span>החלקה למעלה להיסטוריה והוספה ידנית</span><span class="ver">גרסה 1.7</span></span>
+    <span class="muted" style="font-size:13px;display:flex;justify-content:space-between"><span>החלקה למעלה להיסטוריה והוספה ידנית</span><span class="ver">גרסה 1.8</span></span>
     <span id="histRows" style="display:flex;flex-direction:column;gap:7px"></span>
   </button>
 </main>
@@ -257,7 +259,15 @@ input[type=date],input[type=time],input[type=number]{font:inherit;font-size:17px
     <h3>מצב לילה</h3>
     <div class="seg" id="setNight"><button data-v="auto">אוטומטי</button><button data-v="day">תמיד יום</button><button data-v="night">תמיד לילה</button></div>
     <p class="muted" style="font-size:13px;margin:6px 0 0">אוטומטי: לפי המצב הכהה של הטלפון.</p>
-    <h3>פקודות Siri</h3>
+    <h3>ניקוי היסטוריה</h3>
+    <div class="seg" id="clrMode"><button data-v="today">היום</button><button data-v="range">טווח תאריכים</button><button data-v="all">הכול</button></div>
+    <div class="two" id="clrRange" hidden>
+      <div class="field"><label for="clrFrom">מתאריך</label><input type="date" id="clrFrom"></div>
+      <div class="field"><label for="clrTo">עד תאריך</label><input type="date" id="clrTo"></div>
+    </div>
+    <p class="muted" id="clrInfo" style="font-size:14px;margin:8px 0"></p>
+    <button class="danger" id="clrGo">ניקוי</button>
+        <h3>פקודות Siri</h3>
     <ol class="steps">
       <li>באפליקציית <b>קיצורים</b> לוחצים <b>+</b>.</li>
       <li>מוסיפים את הפעולה <b>פתח כתובות URL</b> ומדביקים את הכתובת (כפתור "העתקה" כאן).</li>
@@ -266,7 +276,7 @@ input[type=date],input[type=time],input[type=number]{font:inherit;font-size:17px
     </ol>
     <p class="muted" style="font-size:13px">בטלפון שבו Siri באנגלית משתמשים בשמות באנגלית, והתשובה באנגלית. כדי שהנתונים יהיו משותפים, כשמוסיפים את ציצי למסך הבית מכבים את "פתח כאפליקציית רשת" אם האפשרות מופיעה.</p>
     <div id="cmdList"></div>
-    <p class="muted ver" style="margin-top:16px">ציצי · גרסה 1.7 · הנתונים נשמרים רק בטלפון הזה</p>
+    <p class="muted ver" style="margin-top:16px">ציצי · גרסה 1.8 · הנתונים נשמרים רק בטלפון הזה</p>
   </div>
 </div>
 
@@ -401,9 +411,9 @@ function render(){
     var b=$(s), badge=b.querySelector('.badge'), sub=b.querySelector('.sub'), big=b.querySelector('.big');
     var running=a&&(a.side===s||a.side==='both'), otherRun=a&&!running, rec=!a&&next===s;
     b.classList.toggle('on',!!(running||rec));
-    badge.hidden=!(running||rec);
-    if(running)badge.innerHTML=(pump?PUMP+'שואבת':NURSE+'מניקה'); else badge.textContent='עכשיו';
-    big.hidden=!running; if(running)big.innerHTML=pump?PUMP:NURSE;
+    badge.classList.toggle('off',!(running||rec));
+    badge.innerHTML=running?(pump?PUMP+'שואבת':NURSE+'מניקה'):NURSE+'עכשיו';
+    big.classList.toggle('off',!running); big.innerHTML=pump?PUMP:NURSE;
     sub.textContent=running?clock(Date.now()-a.start)+' · עצירה':otherRun?'החלפת צד':rec?'לחיצה להתחלה':'הצד הקודם';
     var verb=pump?'שאיבה':'הנקה';
     b.setAttribute('aria-label',running?'עצירת '+verb+' מצד '+NAME[s]:otherRun?'החלפה לצד '+NAME[s]:'התחלת '+verb+' מצד '+NAME[s]+(rec?', הצד המומלץ':''));
@@ -411,7 +421,7 @@ function render(){
       bar.querySelector('i').style.height=(max?Math.round(v/max*100):0)+'%';
       bar.querySelector('em').textContent=v>=30000?dur(v):''});
   });
-  $('both').hidden=!pump;
+  $('both').classList.toggle('off',!pump);$('both').tabIndex=pump?0:-1;$('both').setAttribute('aria-hidden',String(!pump));
   $('both').classList.toggle('on',!!(a&&a.side==='both'));
   $('bothSub').textContent=a&&a.side==='both'?clock(Date.now()-a.start)+' · עצירה':a?'מעבר לשני הצדדים':'שאיבה משני הצדדים';
 
@@ -526,7 +536,7 @@ function renderSettings(){
   $('cmdList').innerHTML=CMDS.map(function(c){var he=baseUrl()+'?a='+c[0],en=he+'&lang=en';
     return '<div class="cmd"><div><b>'+c[1]+'</b><span>'+c[2]+' · '+c[3]+'</span></div>'+
       '<button class="copy" data-url="'+esc(he)+'">העתקה</button><button class="copy" data-url="'+esc(en)+'">English</button></div>'}).join('')}
-$('openSettings').onclick=function(){renderSettings();$('settings').hidden=false};
+$('openSettings').onclick=function(){data=load();renderSettings();clrRefresh();$('settings').hidden=false};
 $('setClose').onclick=function(){$('settings').hidden=true};
 $('setScheme').onclick=function(e){var b=e.target.closest&&e.target.closest('[data-v]');if(!b)return;settings.scheme=b.getAttribute('data-v');saveSettings();applyTheme();renderSettings()};
 $('setNight').onclick=function(e){var v=e.target.getAttribute&&e.target.getAttribute('data-v');if(!v)return;settings.night=v;saveSettings();applyTheme();renderSettings()};
@@ -534,6 +544,32 @@ $('cmdList').onclick=function(e){var b=e.target.closest&&e.target.closest('[data
   function done(){b.textContent='הועתק ✓';setTimeout(function(){b.textContent=old},1500)}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(done,function(){prompt('העתיקו את הכתובת:',u)});
   else prompt('העתיקו את הכתובת:',u)};
+
+
+/* ---------- ניקוי היסטוריה ---------- */
+var clr={mode:'today'};
+function clrBounds(){var t0=new Date();t0.setHours(0,0,0,0);
+  if(clr.mode==='today')return [t0.getTime(),Infinity];
+  if(clr.mode==='all')return [-Infinity,Infinity];
+  var a=$('clrFrom').value,b=$('clrTo').value;if(!a||!b)return null;
+  var p=a.split('-'),q=b.split('-'),from=new Date(+p[0],+p[1]-1,+p[2]).getTime(),to=new Date(+q[0],+q[1]-1,+q[2]).getTime()+DAY;
+  return from<to?[from,to]:null}
+function clrTargets(){var b=clrBounds();if(!b)return null;return data.history.filter(function(f){return f.start>=b[0]&&f.start<b[1]})}
+function clrRefresh(){segPick('clrMode',clr.mode);$('clrRange').hidden=clr.mode!=='range';
+  var t=clrTargets();
+  if(!t){$('clrInfo').textContent='בוחרים תאריך התחלה ותאריך סיום';$('clrGo').disabled=true;return}
+  $('clrInfo').textContent=t.length?'יימחקו '+t.length+' רשומות ('+sumLine(t)+')':'אין רשומות בטווח הזה';
+  $('clrGo').disabled=!t.length&&!(clr.mode==='all'&&data.active)}
+$('clrMode').onclick=function(e){var v=e.target.getAttribute&&e.target.getAttribute('data-v');if(!v)return;clr.mode=v;
+  if(v==='range'&&!$('clrFrom').value){$('clrFrom').value=isoDate(Date.now()-7*DAY);$('clrTo').value=isoDate(Date.now())}clrRefresh()};
+$('clrFrom').oninput=clrRefresh;$('clrTo').oninput=clrRefresh;
+$('clrGo').onclick=function(){data=load();var t=clrTargets();if(!t)return;
+  var q=clr.mode==='all'?'למחוק את כל ההיסטוריה? אי אפשר לבטל את זה.':'למחוק '+t.length+' רשומות? אי אפשר לבטל את זה.';
+  if(!confirm(q))return;
+  var ids={};t.forEach(function(f){ids[f.id]=1});
+  data.history=data.history.filter(function(f){return !ids[f.id]});
+  if(clr.mode==='all')data.active=null;
+  save(data);render();clrRefresh();$('clrInfo').textContent='נמחק ✓'};
 
 /* ---------- Siri: קיצורים שפותחים כתובת עם פעולה ---------- */
 // ?a=right|left|pump-right|pump-left|pump-both|switch|stop|which|last  ו-&lang=en לתשובות באנגלית
