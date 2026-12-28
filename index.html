@@ -2,101 +2,55 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ציצי</title>
-<meta name="description" content="ציצי: מעקב הנקה פשוט. שני כפתורים גדולים, ותמיד יודעים מאיזה צד להניק.">
+<meta name="description" content="ציצי: מעקב הנקה ושאיבה פשוט. שני כפתורים גדולים, ותמיד יודעים מאיזה צד להניק.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="ציצי">
-<meta name="theme-color" content="#FFF7F2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0E0A09" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" id="themeColor" content="#FFF7F2">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <style>
+/* הצבעים נקבעים מ-JS לפי ערכת הצבעים ומצב הלילה שבהגדרות */
 :root{
   --bg:#FFF7F2; --text:#2A1A14; --muted:#6B5148; --brand:#B4492A; --card:rgba(251,233,223,.86);
   --accBg:#B4492A; --accFg:#FFFFFF; --accBorder:#B4492A;
   --idleBg:rgba(255,255,255,.84); --idleFg:#2A1A14; --idleBorder:#EBD8CE;
-  --badgeBg:#FFFFFF; --badgeFg:#8A3519; --spot:#1A1410; --spotOp:.14; --sheet:#FFFFFF; --line:#EBD8CE;
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    --bg:#0E0A09; --text:#E08A62; --muted:#B57A60; --brand:#E08A62; --card:rgba(23,17,16,.86);
-    --accBg:#3A1A10; --accFg:#F0A07A; --accBorder:#E08A62;
-    --idleBg:rgba(23,17,16,.86); --idleFg:#C98163; --idleBorder:#2E2220;
-    --badgeBg:#E08A62; --badgeFg:#1A0E0A; --spot:#FFFFFF; --spotOp:.08; --sheet:#171110; --line:#2E2220;
-  }
+  --badgeBg:#FFFFFF; --badgeFg:#8A3519; --spot:#1A1410; --spotOp:.14; --spotOpRun:.32; --sheet:#FFFFFF; --line:#EBD8CE;
+  --pumpBg:#1F7A78; --pumpFg:#FFFFFF; --pumpBorder:#1F7A78; --pumpBadgeBg:#FFFFFF; --pumpBadgeFg:#155A58;
+  --field:#FFFFFF;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
-  font-family:"Rubik",-apple-system,"SF Hebrew","Arial Hebrew",system-ui,sans-serif;
-  -webkit-user-select:none;user-select:none;overscroll-behavior:none}
+  font-family:"Rubik",-apple-system,"SF Hebrew","Arial Hebrew",system-ui,sans-serif;overscroll-behavior:none}
+main,#toast,#say{-webkit-user-select:none;user-select:none}
 button{font-family:inherit;cursor:pointer}
+body.pump{--accBg:var(--pumpBg);--accFg:var(--pumpFg);--accBorder:var(--pumpBorder);--badgeBg:var(--pumpBadgeBg);--badgeFg:var(--pumpBadgeFg)}
+body.running{--spotOp:var(--spotOpRun)}
+
 #cow{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 #cow path{fill:var(--spot);fill-opacity:var(--spotOp);transform-box:fill-box;transform-origin:center;transition:fill-opacity .6s ease}
-/* בזמן הנקה או שאיבה כתמי הפרה זזים */
-@media (prefers-color-scheme: dark){body.running{--spotOp:.16 !important}}
 body.running #cow{animation:drift 14s ease-in-out infinite alternate}
 body.running #cow path{animation:float var(--d) ease-in-out var(--del) infinite alternate}
 @keyframes float{from{transform:translate(0,0) rotate(0deg) scale(1)}to{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1.12)}}
 @keyframes drift{from{transform:translate(0,0)}to{transform:translate(0,-2.5%)}}
-@media (prefers-reduced-motion: reduce){body.running #cow,body.running #cow path{animation:none}}
+
 main{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;gap:14px;
   padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 12px);
   max-width:560px;margin:0 auto}
-header{display:flex;justify-content:space-between;align-items:baseline}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
 h1{margin:0;font-size:30px;font-weight:800;color:var(--brand);letter-spacing:-.5px}
+#today{flex:1;text-align:end;font-size:14px}
+.gear{border:0;background:var(--card);color:var(--muted);width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.gear svg{width:24px;height:24px}
 .muted{color:var(--muted)}
 .card{background:var(--card);border-radius:20px;padding:14px 18px}
 #status .label{font-size:14px;color:var(--muted)}
 #status .big{font-size:22px;font-weight:700;margin-top:4px}
-.sides{display:flex;gap:12px;flex:1;min-height:220px}
-.side{flex:1;border-radius:32px;border:3px solid var(--idleBorder);background:var(--idleBg);color:var(--idleFg);
-  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding:4% 6px 34%;
-  transition:transform .08s ease}
-.side:active{transform:scale(.97)}
-.side.on{background:var(--accBg);color:var(--accFg);border-color:var(--accBorder)}
-.side .name{font-size:46px;font-weight:800}
-.side::before,.side::after{content:"";flex:1}
-.side .sub{font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}
-.badge{font-size:15px;font-weight:700;padding:6px 14px;border-radius:999px;background:var(--badgeBg);color:var(--badgeFg)}
-.badge[hidden]{display:none}
-.badge{display:inline-flex;align-items:center;gap:6px}
-.nurse{width:42px;height:30px;flex:none}
-.side .big[hidden]{display:none}
-.side .big .nurse{width:60px;height:43px}
-.side.on .name{line-height:1.05}
-.ver{font-size:11px;opacity:.6}
 #stLabel{display:flex;align-items:center;gap:6px}
-#hist{border:0;text-align:inherit;color:inherit;width:100%;display:flex;flex-direction:column;gap:7px;font-size:16px}
-#hist .grab{align-self:center;width:40px;height:5px;border-radius:3px;background:var(--muted);opacity:.35}
-.row{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
-.row b{font-weight:500}
-#toast{position:fixed;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom) + 20px);z-index:5;
-  max-width:524px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;
-  background:var(--accBg);color:var(--accFg);border-radius:999px;padding:8px 8px 8px 18px;padding-inline-start:20px;
-  font-weight:500;box-shadow:0 6px 24px rgba(0,0,0,.18)}
-#toast[hidden]{display:none}
-#toast button{border:0;background:transparent;color:inherit;font-size:17px;font-weight:700;min-height:44px;padding:0 14px}
-#say{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:30px;
-  background:rgba(0,0,0,.45)}
-#say[hidden]{display:none}
-#say div{background:var(--sheet);color:var(--text);border-radius:28px;padding:28px 24px;font-size:28px;font-weight:800;
-  text-align:center;max-width:420px}
-#sheet{position:fixed;inset:0;z-index:7;background:rgba(0,0,0,.35);display:flex;align-items:flex-end}
-#sheet[hidden]{display:none}
-#sheet .panel{background:var(--sheet);width:100%;max-width:560px;margin:0 auto;max-height:82%;overflow:auto;
-  border-radius:24px 24px 0 0;padding:10px 18px calc(env(safe-area-inset-bottom) + 18px)}
-#sheet h2{font-size:18px;margin:8px 0 4px;display:flex;justify-content:space-between;align-items:center}
-#sheet h3{font-size:14px;color:var(--muted);margin:18px 0 6px;font-weight:500}
-#sheet .row{padding:10px 0;border-bottom:1px solid var(--line);align-items:center;gap:10px}
-#sheet .row span:first-child{flex:1}
-.del{border:0;background:transparent;color:var(--muted);font-size:14px;min-height:44px;padding:0 8px}
-.close{border:0;background:transparent;color:var(--brand);font-size:17px;font-weight:700;min-height:44px}
 
-body.pump{--accBg:#1F7A78;--accFg:#FFFFFF;--accBorder:#1F7A78;--badgeFg:#155A58}
-@media (prefers-color-scheme: dark){body.pump{--accBg:#0F2E2D;--accFg:#8FDAD4;--accBorder:#5BB8B2;--badgeBg:#5BB8B2;--badgeFg:#06201F}}
 .mode{display:flex;gap:6px;background:var(--card);border-radius:999px;padding:5px}
 .mode button{flex:1;min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--muted);
   font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
@@ -108,34 +62,103 @@ body.pump{--accBg:#1F7A78;--accFg:#FFFFFF;--accBorder:#1F7A78;--badgeFg:#155A58}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;border:1.5px solid currentColor}
 .sw.nurse-sw{background:currentColor;opacity:.55}
 .sw.pump-sw{background:repeating-linear-gradient(135deg,currentColor 0 2px,transparent 2px 5px)}
-.side{position:relative;overflow:hidden;isolation:isolate}
+
+.sides{display:flex;gap:12px;flex:1;min-height:220px}
+.side{flex:1;border-radius:32px;border:3px solid var(--idleBorder);background:var(--idleBg);color:var(--idleFg);
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding:4% 6px 34%;
+  transition:transform .08s ease;position:relative;overflow:hidden;isolation:isolate}
+.side::before,.side::after{content:"";flex:1}
+.side:active{transform:scale(.97)}
+.side.on{background:var(--accBg);color:var(--accFg);border-color:var(--accBorder)}
 .side>span:not(.meter):not(.cowfx){position:relative;z-index:1}
-.meter{position:absolute;inset:auto 0 0 0;height:31%;display:flex;justify-content:center;align-items:flex-end;gap:10px;
-  padding:0 18px 0;z-index:0;pointer-events:none}
+.side .name{font-size:46px;font-weight:800}
+.side.on .name{line-height:1.05}
+.side .sub{font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}
+.badge{font-size:15px;font-weight:700;padding:6px 14px;border-radius:999px;background:var(--badgeBg);color:var(--badgeFg);display:inline-flex;align-items:center;gap:6px}
+.badge[hidden],.side .big[hidden]{display:none}
+.nurse{width:42px;height:30px;flex:none}
+.side .big .nurse{width:60px;height:43px}
+.meter{position:absolute;inset:auto 0 0 0;height:31%;display:flex;justify-content:center;align-items:flex-end;gap:10px;padding:0 18px;z-index:0;pointer-events:none}
 .bar{width:34px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
 .bar i{display:block;width:100%;border-radius:10px 10px 0 0;transition:height .4s ease}
 .bar.nurse i{background:currentColor;opacity:.2}
 .bar.pump i{background:repeating-linear-gradient(135deg,currentColor 0 3px,transparent 3px 8px);opacity:.38}
 .bar em{font-style:normal;font-size:12px;font-weight:700;opacity:.8;margin-bottom:3px;font-variant-numeric:tabular-nums;order:-1}
+.cowfx{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .5s ease;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cpath d='M66 35Q72 46 64 55Q56 64 45 72Q34 80 27 68Q20 56 17 44Q14 32 25 29Q37 26 49 25Q60 24 66 35ZM137 92Q141 104 137 116Q132 129 120 125Q108 122 100 113Q92 104 100 96Q108 87 120 84Q132 80 137 92ZM130 25Q134 30 129 35Q125 39 118 38Q111 38 113 31Q114 24 120 22Q126 19 130 25ZM49 123Q52 128 50 135Q48 141 41 140Q34 139 32 133Q30 128 32 122Q33 116 39 117Q46 118 49 123Z' fill='black'/%3E%3C/svg%3E") 0 0/160px 160px repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cpath d='M66 35Q72 46 64 55Q56 64 45 72Q34 80 27 68Q20 56 17 44Q14 32 25 29Q37 26 49 25Q60 24 66 35ZM137 92Q141 104 137 116Q132 129 120 125Q108 122 100 113Q92 104 100 96Q108 87 120 84Q132 80 137 92ZM130 25Q134 30 129 35Q125 39 118 38Q111 38 113 31Q114 24 120 22Q126 19 130 25ZM49 123Q52 128 50 135Q48 141 41 140Q34 139 32 133Q30 128 32 122Q33 116 39 117Q46 118 49 123Z' fill='black'/%3E%3C/svg%3E") 0 0/160px 160px repeat;background:currentColor}
+body.running .side.on .cowfx,body.running #both.on .cowfx{opacity:.16;animation:moo 7s linear infinite}
+@keyframes moo{from{-webkit-mask-position:0 0;mask-position:0 0}to{-webkit-mask-position:160px 160px;mask-position:160px 160px}}
+@media (prefers-reduced-motion: reduce){body.running #cow,body.running #cow path,body.running .cowfx{animation:none !important}}
+
 #both{position:relative;overflow:hidden;min-height:58px;border-radius:24px;border:3px solid var(--idleBorder);background:var(--idleBg);color:var(--idleFg);
   font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px}
 #both[hidden]{display:none}
 #both.on{background:var(--accBg);color:var(--accFg);border-color:var(--accBorder)}
 #both small{font-size:15px;font-weight:500}
+
+#hist{border:0;text-align:inherit;color:inherit;width:100%;display:flex;flex-direction:column;gap:7px;font-size:16px}
+#hist .grab{align-self:center;width:40px;height:5px;border-radius:3px;background:var(--muted);opacity:.35}
+.row{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;gap:8px}
+.row b{font-weight:500}
 .ic{display:inline-flex;align-items:center;gap:6px}
 .ic .nurse{width:28px;height:20px}
-#toast{flex-wrap:wrap;border-radius:26px}
-#chips{display:flex;gap:6px;width:100%;flex-wrap:wrap}
-#chips[hidden]{display:none}
-#chips button{flex:1;min-width:52px;border:2px solid currentColor;border-radius:999px;font-size:16px;min-height:44px;padding:0 6px}
+.ver{font-size:11px;opacity:.6}
 
-/* כתמי פרה שזזים בתוך הכפתור הפעיל */
-.cowfx{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .5s ease;
-  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cpath d='M66 35Q72 46 64 55Q56 64 45 72Q34 80 27 68Q20 56 17 44Q14 32 25 29Q37 26 49 25Q60 24 66 35ZM137 92Q141 104 137 116Q132 129 120 125Q108 122 100 113Q92 104 100 96Q108 87 120 84Q132 80 137 92ZM130 25Q134 30 129 35Q125 39 118 38Q111 38 113 31Q114 24 120 22Q126 19 130 25ZM49 123Q52 128 50 135Q48 141 41 140Q34 139 32 133Q30 128 32 122Q33 116 39 117Q46 118 49 123Z' fill='black'/%3E%3C/svg%3E") 0 0/160px 160px repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cpath d='M66 35Q72 46 64 55Q56 64 45 72Q34 80 27 68Q20 56 17 44Q14 32 25 29Q37 26 49 25Q60 24 66 35ZM137 92Q141 104 137 116Q132 129 120 125Q108 122 100 113Q92 104 100 96Q108 87 120 84Q132 80 137 92ZM130 25Q134 30 129 35Q125 39 118 38Q111 38 113 31Q114 24 120 22Q126 19 130 25ZM49 123Q52 128 50 135Q48 141 41 140Q34 139 32 133Q30 128 32 122Q33 116 39 117Q46 118 49 123Z' fill='black'/%3E%3C/svg%3E") 0 0/160px 160px repeat;background:currentColor}
-body.running .side.on .cowfx,body.running #both.on .cowfx{opacity:.16;animation:moo 7s linear infinite}
-@keyframes moo{from{-webkit-mask-position:0 0;mask-position:0 0}to{-webkit-mask-position:160px 160px;mask-position:160px 160px}}
-@media (prefers-reduced-motion: reduce){body.running .side.on .cowfx,body.running #both.on .cowfx{animation:none}}
-body.running{--spotOp:.32}
+#toast{position:fixed;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom) + 20px);z-index:5;
+  max-width:524px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--accBg);color:var(--accFg);border-radius:26px;padding:8px 8px 8px 18px;padding-inline-start:20px;
+  font-weight:500;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+#toast[hidden],#chips[hidden]{display:none}
+#toast button{border:0;background:transparent;color:inherit;font-size:17px;font-weight:700;min-height:44px;padding:0 14px}
+#chips{display:flex;gap:6px;width:100%;flex-wrap:wrap}
+#chips button{flex:1;min-width:52px;border:2px solid currentColor;border-radius:999px;font-size:16px;min-height:44px;padding:0 6px}
+#say{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:30px;background:rgba(0,0,0,.45)}
+#say[hidden]{display:none}
+#say>div{background:var(--sheet);color:var(--text);border-radius:28px;padding:28px 24px;font-size:28px;font-weight:800;text-align:center;max-width:420px}
+
+/* גיליונות: היסטוריה, עריכה, הגדרות */
+.sheet{position:fixed;inset:0;z-index:7;background:rgba(0,0,0,.35);display:flex;align-items:flex-end}
+.sheet[hidden]{display:none}
+.panel{background:var(--sheet);color:var(--text);width:100%;max-width:560px;margin:0 auto;max-height:88%;overflow:auto;
+  border-radius:24px 24px 0 0;padding:10px 18px calc(env(safe-area-inset-bottom) + 18px)}
+.panel h2{font-size:19px;margin:8px 0 4px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.panel h3{font-size:14px;color:var(--muted);margin:18px 0 6px;font-weight:500}
+.hrow{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.hrow .main{flex:1;border:0;background:transparent;color:inherit;font-size:16px;text-align:start;display:flex;align-items:center;gap:8px;min-height:44px;padding:0}
+.hrow .main .what{flex:1}
+.tm{white-space:nowrap;font-variant-numeric:tabular-nums}
+.hrow .main{min-width:0}
+.hrow .main .muted{text-align:center}
+.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+.link{border:0;background:transparent;color:var(--brand);font-size:17px;font-weight:700;min-height:44px;padding:0 6px}
+.del{border:0;background:transparent;color:var(--muted);font-size:14px;min-height:44px;padding:0 8px}
+.addbtn{width:100%;min-height:48px;border-radius:16px;border:2px dashed var(--idleBorder);background:transparent;color:var(--brand);font-size:17px;font-weight:700;margin-top:6px}
+
+.field{display:flex;flex-direction:column;gap:6px;margin:14px 0}
+.field>label,.field>.lbl{font-size:14px;color:var(--muted)}
+.seg{display:flex;gap:6px;background:var(--card);border-radius:14px;padding:4px;flex-wrap:wrap}
+.seg button{flex:1;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--text);font-size:16px;font-weight:600;min-width:70px}
+.seg button[aria-pressed="true"]{background:var(--brand);color:var(--bg)}
+.two{display:flex;gap:10px}
+.two>*{flex:1}
+input[type=date],input[type=time],input[type=number]{font:inherit;font-size:17px;min-height:46px;border-radius:12px;border:2px solid var(--idleBorder);
+  background:var(--field);color:var(--text);padding:0 12px;width:100%;direction:ltr;text-align:center}
+.err{color:#C0392B;font-size:14px;min-height:18px}
+.actions{display:flex;gap:10px;margin-top:10px}
+.primary{flex:2;min-height:50px;border:0;border-radius:16px;background:var(--brand);color:var(--bg);font-size:18px;font-weight:800}
+.secondary{flex:1;min-height:50px;border-radius:16px;border:2px solid var(--idleBorder);background:transparent;color:var(--text);font-size:17px;font-weight:600}
+
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.swatch{flex:1;min-width:70px;min-height:64px;border-radius:16px;border:3px solid transparent;background:var(--card);color:var(--text);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600}
+.swatch i{width:26px;height:26px;border-radius:50%;display:block}
+.swatch[aria-pressed="true"]{border-color:var(--text)}
+.cmd{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.cmd div{flex:1;display:flex;flex-direction:column;gap:2px}
+.cmd b{font-size:16px}
+.cmd span{font-size:13px;color:var(--muted)}
+.copy{border:2px solid var(--idleBorder);background:transparent;color:var(--brand);border-radius:999px;min-height:40px;padding:0 12px;font-size:14px;font-weight:700;flex:none}
+.steps{margin:6px 0 0;padding-inline-start:20px;font-size:15px;line-height:1.55}
 </style>
 </head>
 <body>
@@ -145,6 +168,9 @@ body.running{--spotOp:.32}
   <header>
     <h1>ציצי</h1>
     <span class="muted" id="today"></span>
+    <button class="gear" id="openSettings" aria-label="הגדרות">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
   </header>
 
   <section class="card" id="status" aria-live="polite">
@@ -159,7 +185,7 @@ body.running{--spotOp:.32}
   <div class="legend" aria-hidden="true"><span><i class="sw nurse-sw"></i>הנקה</span><span><i class="sw pump-sw"></i>שאיבה</span><span>זמן לכל צד ב־24 שעות</span></div>
 
   <div class="sides">
-    <button class="side" id="right" data-side="right">
+    <button class="side" id="right">
       <span class="badge" hidden></span>
       <span class="big" hidden></span>
       <span class="name">ימין</span>
@@ -167,7 +193,7 @@ body.running{--spotOp:.32}
       <span class="cowfx" aria-hidden="true"></span>
       <span class="meter" aria-hidden="true"><span class="bar nurse"><em></em><i></i></span><span class="bar pump"><em></em><i></i></span></span>
     </button>
-    <button class="side" id="left" data-side="left">
+    <button class="side" id="left">
       <span class="badge" hidden></span>
       <span class="big" hidden></span>
       <span class="name">שמאל</span>
@@ -180,33 +206,123 @@ body.running{--spotOp:.32}
 
   <button class="card" id="hist" aria-label="היסטוריה">
     <span class="grab"></span>
-    <span class="muted" style="font-size:13px;display:flex;justify-content:space-between"><span>החלקה למעלה להיסטוריה</span><span class="ver">גרסה 1.6</span></span>
+    <span class="muted" style="font-size:13px;display:flex;justify-content:space-between"><span>החלקה למעלה להיסטוריה והוספה ידנית</span><span class="ver">גרסה 1.7</span></span>
     <span id="histRows" style="display:flex;flex-direction:column;gap:7px"></span>
   </button>
 </main>
 
-<div id="toast" role="status" hidden><span id="toastText"></span><button id="undo">ביטול</button><div id="chips" hidden><button data-ml="30">30</button><button data-ml="60">60</button><button data-ml="90">90</button><button data-ml="120">120</button><button data-ml="150">150</button></div></div>
+<div id="toast" role="status" hidden><span id="toastText"></span><button id="undo">ביטול</button>
+  <div id="chips" hidden><button data-ml="30">30</button><button data-ml="60">60</button><button data-ml="90">90</button><button data-ml="120">120</button><button data-ml="150">150</button></div></div>
 <div id="say" hidden><div><div id="sayText"></div><div style="font-size:15px;font-weight:500;margin-top:14px;color:var(--muted)">לחיצה להשמעה · Tap to hear</div></div></div>
-<div id="sheet" hidden>
+
+<!-- היסטוריה -->
+<div class="sheet" id="sheet" hidden>
   <div class="panel" role="dialog" aria-label="היסטוריה">
-    <h2>היסטוריה <button class="close" id="closeSheet">סגירה</button></h2>
+    <h2>היסטוריה <button class="link" id="closeSheet">סגירה</button></h2>
+    <button class="addbtn" id="addManual">+ הוספה ידנית של הנקה או שאיבה</button>
     <div id="sheetBody"></div>
+  </div>
+</div>
+
+<!-- הוספה ועריכה ידנית -->
+<div class="sheet" id="editor" hidden>
+  <div class="panel" role="dialog" aria-labelledby="edTitle">
+    <h2><span id="edTitle">הוספה ידנית</span> <button class="link" id="edClose">סגירה</button></h2>
+    <div class="field"><span class="lbl">סוג</span>
+      <div class="seg" id="edKind"><button data-v="nurse">הנקה</button><button data-v="pump">שאיבה</button></div></div>
+    <div class="two">
+      <div class="field"><label for="edDate">תאריך</label><input type="date" id="edDate"></div>
+      <div class="field"><label for="edTime">שעת התחלה</label><input type="time" id="edTime"></div>
+    </div>
+    <div class="field"><span class="lbl">צד</span>
+      <div class="seg" id="edSide"><button data-v="right">ימין</button><button data-v="left">שמאל</button><button data-v="both">שני הצדדים</button></div></div>
+    <div class="field" id="edOrderBox" hidden><span class="lbl">התחילו מצד</span>
+      <div class="seg" id="edOrder"><button data-v="right">ימין</button><button data-v="left">שמאל</button></div></div>
+    <div class="two" id="edMinsBox">
+      <div class="field" id="edM1Box"><label for="edM1" id="edM1L">דקות</label><input type="number" id="edM1" inputmode="numeric" min="1" max="180"></div>
+      <div class="field" id="edM2Box" hidden><label for="edM2" id="edM2L">דקות</label><input type="number" id="edM2" inputmode="numeric" min="0" max="180"></div>
+    </div>
+    <div class="field" id="edMlBox" hidden><label for="edMl">כמות (מ״ל, לא חובה)</label><input type="number" id="edMl" inputmode="numeric" min="0" max="1000"></div>
+    <div class="err" id="edErr" role="alert"></div>
+    <div class="actions"><button class="primary" id="edSave">שמירה</button><button class="secondary" id="edDel" hidden>מחיקה</button></div>
+  </div>
+</div>
+
+<!-- הגדרות -->
+<div class="sheet" id="settings" hidden>
+  <div class="panel" role="dialog" aria-label="הגדרות">
+    <h2>הגדרות <button class="link" id="setClose">סגירה</button></h2>
+    <h3>ערכת צבעים</h3>
+    <div class="swatches" id="setScheme"></div>
+    <h3>מצב לילה</h3>
+    <div class="seg" id="setNight"><button data-v="auto">אוטומטי</button><button data-v="day">תמיד יום</button><button data-v="night">תמיד לילה</button></div>
+    <p class="muted" style="font-size:13px;margin:6px 0 0">אוטומטי: לפי המצב הכהה של הטלפון.</p>
+    <h3>פקודות Siri</h3>
+    <ol class="steps">
+      <li>באפליקציית <b>קיצורים</b> לוחצים <b>+</b>.</li>
+      <li>מוסיפים את הפעולה <b>פתח כתובות URL</b> ומדביקים את הכתובת (כפתור "העתקה" כאן).</li>
+      <li>קוראים לקיצור בשם הפקודה, בדיוק כמו ברשימה.</li>
+      <li>אומרים: "היי Siri" ואת שם הפקודה.</li>
+    </ol>
+    <p class="muted" style="font-size:13px">בטלפון שבו Siri באנגלית משתמשים בשמות באנגלית, והתשובה באנגלית. כדי שהנתונים יהיו משותפים, כשמוסיפים את ציצי למסך הבית מכבים את "פתח כאפליקציית רשת" אם האפשרות מופיעה.</p>
+    <div id="cmdList"></div>
+    <p class="muted ver" style="margin-top:16px">ציצי · גרסה 1.7 · הנתונים נשמרים רק בטלפון הזה</p>
   </div>
 </div>
 
 <script>
 (function(){
 'use strict';
-var KEY='tsitsi.v1', DAY=864e5;
+var KEY='tsitsi.v1', SKEY='tsitsi.settings', DAY=864e5, M=60000;
 var NURSE='<svg class="nurse" viewBox="-1 -1 58 42" aria-hidden="true"><path d="M56 3 C41 3 31 12 31 21.5 C31 31 41 39.5 56 39.5" fill="currentColor" fill-opacity=".28" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="11" cy="35" rx="11" ry="5" fill="currentColor" fill-opacity=".45"/><circle cx="19" cy="21.5" r="11" fill="currentColor"/><path d="M13 11.5 C13.5 7 19 6.5 20.5 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="31.5" cy="31.5" r="3.4" fill="currentColor"/></svg>';
-var PUMP='<svg class="nurse" viewBox="-1 -1 58 42" aria-hidden="true">'+
-  '<path d="M3 6 C14 12 20 15 26 15.5 L26 24.5 C20 25 14 28 3 34 Z" fill="currentColor" fill-opacity=".3" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>'+
-  '<rect x="26" y="16" width="7" height="8" fill="currentColor"/>'+
-  '<rect x="33" y="8" width="17" height="30" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/>'+
-  '<rect x="35.5" y="22" width="12" height="13.5" rx="2" fill="currentColor"/>'+
-  '<rect x="37" y="3" width="9" height="5" rx="1.5" fill="currentColor"/></svg>';
+var PUMP='<svg class="nurse" viewBox="-1 -1 58 42" aria-hidden="true"><path d="M3 6 C14 12 20 15 26 15.5 L26 24.5 C20 25 14 28 3 34 Z" fill="currentColor" fill-opacity=".3" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><rect x="26" y="16" width="7" height="8" fill="currentColor"/><rect x="33" y="8" width="17" height="30" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="35.5" y="22" width="12" height="13.5" rx="2" fill="currentColor"/><rect x="37" y="3" width="9" height="5" rx="1.5" fill="currentColor"/></svg>';
 var NAME={right:'ימין',left:'שמאל',both:'שני הצדדים'}, EN={right:'right',left:'left',both:'both sides'};
 var other=function(s){return s==='right'?'left':'right'};
+var $=function(id){return document.getElementById(id)};
+
+/* ---------- ערכות צבעים ---------- */
+var SCHEMES={
+  peach:{name:'אפרסק',dot:'#B4492A',
+    day:{bg:'#FFF7F2',text:'#2A1A14',muted:'#6B5148',brand:'#B4492A',card:'rgba(251,233,223,.86)',accBg:'#B4492A',accFg:'#FFFFFF',accBorder:'#B4492A',
+      idleBg:'rgba(255,255,255,.84)',idleFg:'#2A1A14',idleBorder:'#EBD8CE',badgeBg:'#FFFFFF',badgeFg:'#8A3519',sheet:'#FFFFFF',line:'#EBD8CE',field:'#FFFFFF',
+      pumpBg:'#1F7A78',pumpFg:'#FFFFFF',pumpBorder:'#1F7A78',pumpBadgeBg:'#FFFFFF',pumpBadgeFg:'#155A58'},
+    night:{bg:'#0E0A09',text:'#E08A62',muted:'#B57A60',brand:'#E08A62',card:'rgba(23,17,16,.86)',accBg:'#3A1A10',accFg:'#F0A07A',accBorder:'#E08A62',
+      idleBg:'rgba(23,17,16,.86)',idleFg:'#C98163',idleBorder:'#2E2220',badgeBg:'#E08A62',badgeFg:'#1A0E0A',sheet:'#171110',line:'#2E2220',field:'#0E0A09',
+      pumpBg:'#0F2E2D',pumpFg:'#8FDAD4',pumpBorder:'#5BB8B2',pumpBadgeBg:'#5BB8B2',pumpBadgeFg:'#06201F'}},
+  rose:{name:'ורוד',dot:'#B23A6B',
+    day:{bg:'#FFF5F8',text:'#2B1520',muted:'#6E4A5A',brand:'#B23A6B',card:'rgba(252,228,238,.86)',accBg:'#B23A6B',accFg:'#FFFFFF',accBorder:'#B23A6B',
+      idleBg:'rgba(255,255,255,.84)',idleFg:'#2B1520',idleBorder:'#F0D3DF',badgeBg:'#FFFFFF',badgeFg:'#8A2550',sheet:'#FFFFFF',line:'#F0D3DF',field:'#FFFFFF',
+      pumpBg:'#1F7A78',pumpFg:'#FFFFFF',pumpBorder:'#1F7A78',pumpBadgeBg:'#FFFFFF',pumpBadgeFg:'#155A58'},
+    night:{bg:'#0E090B',text:'#E58BB0',muted:'#B47A93',brand:'#E58BB0',card:'rgba(24,15,19,.86)',accBg:'#3A1426',accFg:'#F3A6C6',accBorder:'#E58BB0',
+      idleBg:'rgba(24,15,19,.86)',idleFg:'#CC809F',idleBorder:'#33222A',badgeBg:'#E58BB0',badgeFg:'#22091A',sheet:'#18100F',line:'#33222A',field:'#0E090B',
+      pumpBg:'#0F2E2D',pumpFg:'#8FDAD4',pumpBorder:'#5BB8B2',pumpBadgeBg:'#5BB8B2',pumpBadgeFg:'#06201F'}},
+  blue:{name:'כחול',dot:'#4A5BB0',
+    day:{bg:'#F6F7FF',text:'#161A33',muted:'#4E5270',brand:'#4A5BB0',card:'rgba(228,232,252,.86)',accBg:'#4A5BB0',accFg:'#FFFFFF',accBorder:'#4A5BB0',
+      idleBg:'rgba(255,255,255,.84)',idleFg:'#161A33',idleBorder:'#D6DBF3',badgeBg:'#FFFFFF',badgeFg:'#2E3C8A',sheet:'#FFFFFF',line:'#D6DBF3',field:'#FFFFFF',
+      pumpBg:'#1F7A78',pumpFg:'#FFFFFF',pumpBorder:'#1F7A78',pumpBadgeBg:'#FFFFFF',pumpBadgeFg:'#155A58'},
+    night:{bg:'#090A12',text:'#8FA0E8',muted:'#8A93BE',brand:'#8FA0E8',card:'rgba(16,18,32,.86)',accBg:'#18204A',accFg:'#AFBDF5',accBorder:'#8FA0E8',
+      idleBg:'rgba(16,18,32,.86)',idleFg:'#8794CC',idleBorder:'#23273D',badgeBg:'#8FA0E8',badgeFg:'#0A0F2A',sheet:'#10121F',line:'#23273D',field:'#090A12',
+      pumpBg:'#0F2E2D',pumpFg:'#8FDAD4',pumpBorder:'#5BB8B2',pumpBadgeBg:'#5BB8B2',pumpBadgeFg:'#06201F'}},
+  sage:{name:'ירוק',dot:'#3F7A4E',
+    day:{bg:'#F5FAF4',text:'#15241A',muted:'#4C5F4F',brand:'#3F7A4E',card:'rgba(226,241,226,.86)',accBg:'#3F7A4E',accFg:'#FFFFFF',accBorder:'#3F7A4E',
+      idleBg:'rgba(255,255,255,.84)',idleFg:'#15241A',idleBorder:'#D3E5D2',badgeBg:'#FFFFFF',badgeFg:'#2B5C38',sheet:'#FFFFFF',line:'#D3E5D2',field:'#FFFFFF',
+      pumpBg:'#7A3F78',pumpFg:'#FFFFFF',pumpBorder:'#7A3F78',pumpBadgeBg:'#FFFFFF',pumpBadgeFg:'#5E2A5C'},
+    night:{bg:'#080D09',text:'#8CC79A',muted:'#86A88D',brand:'#8CC79A',card:'rgba(15,24,17,.86)',accBg:'#17331F',accFg:'#A9DCB4',accBorder:'#8CC79A',
+      idleBg:'rgba(15,24,17,.86)',idleFg:'#82B68E',idleBorder:'#1F2E22',badgeBg:'#8CC79A',badgeFg:'#08200F',sheet:'#0F1711',line:'#1F2E22',field:'#080D09',
+      pumpBg:'#2E1430',pumpFg:'#DDA6DA',pumpBorder:'#C58AC2',pumpBadgeBg:'#C58AC2',pumpBadgeFg:'#22081F'}}
+};
+function loadSettings(){var s;try{s=JSON.parse(localStorage.getItem(SKEY))}catch(e){}s=s||{};
+  if(!SCHEMES[s.scheme])s.scheme='peach';if(['auto','day','night'].indexOf(s.night)<0)s.night='auto';return s}
+var settings=loadSettings();
+function saveSettings(){try{localStorage.setItem(SKEY,JSON.stringify(settings))}catch(e){}}
+var darkMQ=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+function isNight(){return settings.night==='night'||(settings.night==='auto'&&darkMQ&&darkMQ.matches)}
+function applyTheme(){var night=isNight(),p=SCHEMES[settings.scheme][night?'night':'day'],r=document.documentElement.style;
+  Object.keys(p).forEach(function(k){r.setProperty('--'+k,p[k])});
+  r.setProperty('--spot',night?'#FFFFFF':'#1A1410');r.setProperty('--spotOp',night?'.08':'.14');r.setProperty('--spotOpRun',night?'.16':'.32');
+  r.setProperty('color-scheme',night?'dark':'light');
+  $('themeColor').setAttribute('content',p.bg)}
+if(darkMQ){var onMQ=function(){applyTheme()};darkMQ.addEventListener?darkMQ.addEventListener('change',onMQ):darkMQ.addListener(onMQ)}
 
 /* ---------- נתונים ---------- */
 function load(){var d;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -216,14 +332,13 @@ function load(){var d;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   if(d.active){if(!d.active.kind)d.active.kind='nurse';
     if(!d.active.segs)d.active.segs=[{side:d.active.side,start:d.active.start}]}
   return d}
-function save(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+function save(d){d.history.sort(function(a,b){return b.end-a.end});try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
 var data=load();
 
-// קטעי זמן לפי צד. רשומות ישנות בלי segs מתחלקות שווה בין הצדדים
 function segsOf(f){if(f.segs)return f.segs;var n=f.sides.length,d=(f.end-f.start)/n;
   return f.sides.map(function(s,i){return {side:s,start:f.start+i*d,end:f.start+(i+1)*d}})}
 function lastSide(f){var g=segsOf(f);return g[g.length-1].side}
-function mins(f){return Math.max(1,Math.round((f.end-f.start)/60000))}
+function mins(f){return Math.max(1,Math.round((f.end-f.start)/M))}
 // תמיד הצד שלא היה בפעם האחרונה (שאיבה משני הצדדים לא משנה את ההמלצה)
 function nextSide(){for(var i=0;i<data.history.length;i++){var l=lastSide(data.history[i]);if(l!=='both')return other(l)}return 'right'}
 
@@ -232,12 +347,13 @@ function switchTo(s){var a=data.active;if(!a||a.side===s)return;a.side=s;a.segs.
 function stop(){var a=data.active;if(!a)return null;var t=Date.now();
   var segs=a.segs.map(function(g,i){return {side:g.side,start:g.start,end:i<a.segs.length-1?a.segs[i+1].start:t}});
   var f={id:String(t),kind:a.kind,start:a.start,end:t,sides:segs.map(function(g){return g.side}),segs:segs};
-  data.history.unshift(f);data.history=data.history.slice(0,2000);data.active=null;save(data);return f}
+  data.history.unshift(f);data.history=data.history.slice(0,3000);data.active=null;save(data);return f}
 function undoStop(f){data.history=data.history.filter(function(x){return x.id!==f.id});
   var segs=segsOf(f).map(function(g){return {side:g.side,start:g.start}});
   data.active={kind:f.kind,start:f.start,side:segs[segs.length-1].side,segs:segs};save(data)}
 function setMl(id,ml){data.history.forEach(function(f){if(f.id===id)f.ml=ml});save(data)}
 function del(id){data.history=data.history.filter(function(x){return x.id!==id});save(data)}
+function upsert(f){data.history=data.history.filter(function(x){return x.id!==f.id});data.history.push(f);save(data)}
 
 /* ---------- מד חלב: דקות לכל שד ב-24 השעות האחרונות ---------- */
 function meter(){var now=Date.now(),from=now-DAY,r={right:{nurse:0,pump:0},left:{nurse:0,pump:0}};
@@ -251,32 +367,34 @@ function meter(){var now=Date.now(),from=now-DAY,r={right:{nurse:0,pump:0},left:
 function two(n){return (n<10?'0':'')+n}
 function clock(ms){var s=Math.max(0,Math.floor(ms/1000));return two(Math.floor(s/60))+':'+two(s%60)}
 function hhmm(t){var d=new Date(t);return two(d.getHours())+':'+two(d.getMinutes())}
-function dur(ms){var m=Math.round(ms/60000);if(m<60)return m+'′';return Math.floor(m/60)+':'+two(m%60)}
-function ago(t,lang){var m=Math.max(0,Math.round((Date.now()-t)/60000));
-  if(lang==='en'){if(m<1)return 'just now';if(m<60)return m+' min ago';var h=Math.floor(m/60),r=m%60;return h+(r?':'+two(r):'')+' h ago'}
-  if(m<1)return 'ממש עכשיו';if(m<60)return 'לפני '+m+' דק׳';var h2=Math.floor(m/60),r2=m%60;return 'לפני '+h2+(r2?':'+two(r2):'')+' ש׳'}
+function dmy(t){var d=new Date(t);return d.getDate()+'.'+(d.getMonth()+1)}
+function whenShort(t){var d=new Date(t),n=new Date();if(d.toDateString()===n.toDateString())return hhmm(t);
+  if(d.toDateString()===new Date(Date.now()-DAY).toDateString())return 'אתמול '+hhmm(t);return dmy(t)+' '+hhmm(t)}
+function dur(ms){var m=Math.round(ms/M);if(m<60)return m+'′';return Math.floor(m/60)+':'+two(m%60)}
+function ago(t,lang){var m=Math.max(0,Math.round((Date.now()-t)/M));
+  if(lang==='en'){if(m<1)return 'just now';if(m<60)return m+' min ago';var h=Math.floor(m/60),r=m%60;if(h>=24)return Math.floor(h/24)+' d ago';return h+(r?':'+two(r):'')+' h ago'}
+  if(m<1)return 'ממש עכשיו';if(m<60)return 'לפני '+m+' דק׳';var h2=Math.floor(m/60),r2=m%60;if(h2>=24)return 'לפני '+Math.floor(h2/24)+' ימים';return 'לפני '+h2+(r2?':'+two(r2):'')+' ש׳'}
 function isToday(t){return new Date(t).toDateString()===new Date().toDateString()}
 function buzz(){try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
 function sumLine(list){var n=0,p=0,ml=0;list.forEach(function(f){if(f.kind==='pump'){p++;ml+=f.ml||0}else n++});
   var out=[n+' הנקות'];if(p)out.push(p+' שאיבות');if(ml)out.push(ml+' מ״ל');return out.join(' · ')}
 function sidesText(f){var seen=[];segsOf(f).forEach(function(g){if(seen[seen.length-1]!==g.side)seen.push(g.side)});
   return seen.map(function(s){return NAME[s]}).join(' ← ')}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
 /* ---------- תצוגה ---------- */
-var $=function(id){return document.getElementById(id)};
 function render(){
   var a=data.active, next=nextSide(), kind=a?a.kind:data.mode, pump=kind==='pump';
   document.body.classList.toggle('pump',pump);
   document.body.classList.toggle('running',!!a);
   $('today').textContent='היום · '+sumLine(data.history.filter(function(f){return isToday(f.start)}));
-
   ['nurse','pump'].forEach(function(k){var b=$('m-'+k);b.setAttribute('aria-pressed',String(data.mode===k));b.disabled=!!a});
 
   if(a){$('stLabel').innerHTML=(pump?PUMP+'שואבת עכשיו':NURSE+'מניקה עכשיו');
     $('stText').textContent=NAME[a.side]+' · '+clock(Date.now()-a.start)}
   else if(data.history[0]){var l=data.history[0];$('stLabel').textContent=l.kind==='pump'?'שאיבה אחרונה':'הנקה אחרונה';
     $('stText').textContent=NAME[lastSide(l)]+' · '+ago(l.end)+' · '+mins(l)+' דק׳'+(l.ml?' · '+l.ml+' מ״ל':'')}
-  else{$('stLabel').textContent='ברוכה הבאה';$('stText').textContent='לחיצה על צד מתחילה';}
+  else{$('stLabel').textContent='ברוכה הבאה';$('stText').textContent='לחיצה על צד מתחילה'}
 
   var m=meter(), max=Math.max(m.right.nurse,m.right.pump,m.left.nurse,m.left.pump);
   ['right','left'].forEach(function(s){
@@ -291,14 +409,14 @@ function render(){
     b.setAttribute('aria-label',running?'עצירת '+verb+' מצד '+NAME[s]:otherRun?'החלפה לצד '+NAME[s]:'התחלת '+verb+' מצד '+NAME[s]+(rec?', הצד המומלץ':''));
     ['nurse','pump'].forEach(function(k){var bar=b.querySelector('.bar.'+k),v=m[s][k];
       bar.querySelector('i').style.height=(max?Math.round(v/max*100):0)+'%';
-      bar.querySelector('em').textContent=v>=30000?dur(v):'';});
+      bar.querySelector('em').textContent=v>=30000?dur(v):''});
   });
-  $('both').hidden=!(pump);
+  $('both').hidden=!pump;
   $('both').classList.toggle('on',!!(a&&a.side==='both'));
   $('bothSub').textContent=a&&a.side==='both'?clock(Date.now()-a.start)+' · עצירה':a?'מעבר לשני הצדדים':'שאיבה משני הצדדים';
 
   var rows=data.history.slice(0,3).map(function(f){
-    return '<span class="row"><b class="ic">'+(f.kind==='pump'?PUMP:NURSE)+sidesText(f)+'</b><span class="muted">'+mins(f)+' דק׳'+(f.ml?' · '+f.ml+' מ״ל':'')+'</span><span>'+hhmm(f.start)+'</span></span>'});
+    return '<span class="row"><b class="ic">'+(f.kind==='pump'?PUMP:NURSE)+sidesText(f)+'</b><span class="muted">'+mins(f)+' דק׳'+(f.ml?' · '+f.ml+' מ״ל':'')+'</span><span>'+whenShort(f.start)+'</span></span>'});
   $('histRows').innerHTML=rows.length?rows.join(''):'<span class="muted">עוד אין רשומות</span>';
 }
 
@@ -324,14 +442,20 @@ $('chips').onclick=function(e){var ml=e.target.getAttribute&&e.target.getAttribu
     clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,2500);render()}};
 
 /* ---------- היסטוריה ---------- */
+var HEB_DATE={weekday:'long',day:'numeric',month:'long'};
+function dayTitle(k){var d=new Date(k),full=d.toLocaleDateString('he-IL',HEB_DATE);
+  if(k===new Date().toDateString())return 'היום · '+full;
+  if(k===new Date(Date.now()-DAY).toDateString())return 'אתמול · '+full;
+  return full+(d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():'')}
 function openSheet(){
   var groups={},order=[];
   data.history.forEach(function(f){var k=new Date(f.start).toDateString();if(!groups[k]){groups[k]=[];order.push(k)}groups[k].push(f)});
-  var y=new Date(Date.now()-DAY).toDateString();
   var html=order.map(function(k){
-    var t=k===new Date().toDateString()?'היום':k===y?'אתמול':new Date(k).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
-    return '<h3>'+t+' · '+sumLine(groups[k])+'</h3>'+groups[k].map(function(f){
-      return '<div class="row"><span class="ic">'+(f.kind==='pump'?PUMP:NURSE)+sidesText(f)+'</span><span class="muted">'+mins(f)+' דק׳'+(f.ml?' · '+f.ml+' מ״ל':'')+'</span><span>'+hhmm(f.start)+'</span><button class="del" data-id="'+f.id+'">מחיקה</button></div>'}).join('')
+    return '<h3>'+esc(dayTitle(k))+' · '+sumLine(groups[k])+'</h3>'+groups[k].map(function(f){
+      return '<div class="hrow"><button class="main" data-edit="'+f.id+'" aria-label="עריכה"><span class="ic">'+(f.kind==='pump'?PUMP:NURSE)+'</span>'+
+        '<span class="what">'+sidesText(f)+(f.manual?' <span class="tag">ידני</span>':'')+'</span>'+
+        '<span class="muted">'+mins(f)+' דק׳'+(f.ml?' · '+f.ml+' מ״ל':'')+'</span><bdi dir="ltr" class="tm">'+hhmm(f.start)+'–'+hhmm(f.end)+'</bdi></button>'+
+        '<button class="del" data-id="'+f.id+'">מחיקה</button></div>'}).join('')
   }).join('');
   $('sheetBody').innerHTML=html||'<p class="muted">עוד אין רשומות</p>';
   $('sheet').hidden=false}
@@ -339,9 +463,77 @@ $('hist').onclick=openSheet;
 var ty=null;$('hist').addEventListener('touchstart',function(e){ty=e.touches[0].clientY},{passive:true});
 $('hist').addEventListener('touchend',function(e){if(ty!==null&&ty-e.changedTouches[0].clientY>20)openSheet();ty=null});
 $('closeSheet').onclick=function(){$('sheet').hidden=true};
-$('sheet').onclick=function(e){if(e.target.id==='sheet')$('sheet').hidden=true};
-$('sheetBody').onclick=function(e){var id=e.target.getAttribute&&e.target.getAttribute('data-id');
-  if(id&&confirm('למחוק את הרשומה הזאת?')){del(id);render();openSheet()}};
+['sheet','editor','settings'].forEach(function(id){$(id).addEventListener('click',function(e){if(e.target.id===id)$(id).hidden=true})});
+$('sheetBody').onclick=function(e){var t=e.target.closest?e.target.closest('[data-id],[data-edit]'):null;if(!t)return;
+  var id=t.getAttribute('data-id'),ed=t.getAttribute('data-edit');
+  if(id&&confirm('למחוק את הרשומה הזאת?')){del(id);render();openSheet()}
+  else if(ed){openEditor(data.history.filter(function(f){return f.id===ed})[0])}};
+$('addManual').onclick=function(){openEditor(null)};
+
+/* ---------- הוספה ועריכה ידנית ---------- */
+var ed={};
+function segPick(id,v){[].forEach.call($(id).querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-v')===v))})}
+function isoDate(t){var d=new Date(t);return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())}
+function edRefresh(){
+  segPick('edKind',ed.kind);segPick('edSide',ed.side);segPick('edOrder',ed.order);
+  var bothSeq=ed.side==='both'&&ed.kind==='nurse';
+  $('edOrderBox').hidden=!bothSeq;$('edM2Box').hidden=!bothSeq;$('edMlBox').hidden=ed.kind!=='pump';
+  if(bothSeq){$('edM1L').textContent='דקות בצד '+NAME[ed.order];$('edM2L').textContent='דקות בצד '+NAME[other(ed.order)]}
+  else $('edM1L').textContent=ed.side==='both'?'דקות (שני הצדדים יחד)':'דקות';
+  $('edErr').textContent=''}
+function openEditor(f){
+  $('sheet').hidden=true;
+  if(f){var segs=segsOf(f),tot={right:0,left:0,both:0};segs.forEach(function(g){tot[g.side]+=g.end-g.start});
+    var first=segs[0].side,sidesUsed=Object.keys(tot).filter(function(k){return tot[k]>0});
+    ed={id:f.id,kind:f.kind,order:first==='both'?'right':first};
+    if(sidesUsed.length>1&&sidesUsed.indexOf('both')<0){ed.side='both';ed.kind='nurse';
+      $('edM1').value=Math.round(tot[ed.order]/M);$('edM2').value=Math.round(tot[other(ed.order)]/M)}
+    else{ed.side=sidesUsed[0]||first;$('edM1').value=mins(f);$('edM2').value=''}
+    $('edDate').value=isoDate(f.start);$('edTime').value=hhmm(f.start);$('edMl').value=f.ml||'';
+    $('edTitle').textContent='עריכה';$('edDel').hidden=false}
+  else{var t=Date.now()-30*M;ed={id:null,kind:data.mode,side:nextSide(),order:nextSide()};
+    $('edDate').value=isoDate(t);$('edTime').value=hhmm(t);$('edM1').value='';$('edM2').value='';$('edMl').value='';
+    $('edTitle').textContent='הוספה ידנית';$('edDel').hidden=true}
+  edRefresh();$('editor').hidden=false}
+['edKind','edSide','edOrder'].forEach(function(id){$(id).onclick=function(e){var v=e.target.getAttribute&&e.target.getAttribute('data-v');if(!v)return;
+  if(id==='edKind')ed.kind=v;else if(id==='edSide')ed.side=v;else ed.order=v;edRefresh()}});
+$('edClose').onclick=function(){$('editor').hidden=true};
+$('edDel').onclick=function(){if(ed.id&&confirm('למחוק את הרשומה הזאת?')){del(ed.id);$('editor').hidden=true;render();openSheet()}};
+$('edSave').onclick=function(){
+  var dv=$('edDate').value,tv=$('edTime').value,m1=parseInt($('edM1').value,10),m2=parseInt($('edM2').value,10)||0;
+  if(!dv||!tv){$('edErr').textContent='צריך לבחור תאריך ושעה';return}
+  var p=dv.split('-'),q=tv.split(':'),st=new Date(+p[0],+p[1]-1,+p[2],+q[0],+q[1]).getTime();
+  if(!(m1>=1)||m1>300||m2>300){$('edErr').textContent='צריך למלא מספר דקות (1 עד 300)';return}
+  var bothSeq=ed.side==='both'&&ed.kind==='nurse',segs=[],t=st;
+  if(bothSeq){segs.push({side:ed.order,start:t,end:t+m1*M});t+=m1*M;if(m2>0){segs.push({side:other(ed.order),start:t,end:t+m2*M});t+=m2*M}}
+  else{segs.push({side:ed.side,start:t,end:t+m1*M});t+=m1*M}
+  if(t>Date.now()+M){$('edErr').textContent='הזמן שנבחר עוד לא הגיע';return}
+  var f={id:ed.id||('m'+Date.now()),kind:ed.kind,start:st,end:t,sides:segs.map(function(g){return g.side}),segs:segs,manual:true};
+  var ml=parseInt($('edMl').value,10);if(ed.kind==='pump'&&ml>0)f.ml=ml;
+  data=load();upsert(f);$('editor').hidden=true;render();openSheet()};
+
+/* ---------- הגדרות ---------- */
+var CMDS=[['right','ציצי ימין','Tsitsi right','מתחיל הנקה מימין'],['left','ציצי שמאל','Tsitsi left','מתחיל הנקה משמאל'],
+  ['switch','ציצי החלפתי צד','Tsitsi switch','עובר לצד השני'],['stop','ציצי סיימתי','Tsitsi done','שומר ואומר מה הצד הבא'],
+  ['which','ציצי איזה צד','Tsitsi which side','אומר מאיזה צד להניק'],['last','ציצי הנקה אחרונה','Tsitsi last feeding','מתי, מאיזה צד וכמה זמן'],
+  ['pump-right','ציצי שאיבה ימין','Tsitsi pump right','מתחיל שאיבה מימין'],['pump-left','ציצי שאיבה שמאל','Tsitsi pump left','מתחיל שאיבה משמאל'],
+  ['pump-both','ציצי שאיבה כפולה','Tsitsi pump both','מתחיל שאיבה משני הצדדים']];
+function baseUrl(){return location.origin+location.pathname}
+function renderSettings(){
+  $('setScheme').innerHTML=Object.keys(SCHEMES).map(function(k){var s=SCHEMES[k];
+    return '<button class="swatch" data-v="'+k+'" aria-pressed="'+(settings.scheme===k)+'"><i style="background:'+s.dot+'"></i>'+s.name+'</button>'}).join('');
+  segPick('setNight',settings.night);
+  $('cmdList').innerHTML=CMDS.map(function(c){var he=baseUrl()+'?a='+c[0],en=he+'&lang=en';
+    return '<div class="cmd"><div><b>'+c[1]+'</b><span>'+c[2]+' · '+c[3]+'</span></div>'+
+      '<button class="copy" data-url="'+esc(he)+'">העתקה</button><button class="copy" data-url="'+esc(en)+'">English</button></div>'}).join('')}
+$('openSettings').onclick=function(){renderSettings();$('settings').hidden=false};
+$('setClose').onclick=function(){$('settings').hidden=true};
+$('setScheme').onclick=function(e){var b=e.target.closest&&e.target.closest('[data-v]');if(!b)return;settings.scheme=b.getAttribute('data-v');saveSettings();applyTheme();renderSettings()};
+$('setNight').onclick=function(e){var v=e.target.getAttribute&&e.target.getAttribute('data-v');if(!v)return;settings.night=v;saveSettings();applyTheme();renderSettings()};
+$('cmdList').onclick=function(e){var b=e.target.closest&&e.target.closest('[data-url]');if(!b)return;var u=b.getAttribute('data-url'),old=b.textContent;
+  function done(){b.textContent='הועתק ✓';setTimeout(function(){b.textContent=old},1500)}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(done,function(){prompt('העתיקו את הכתובת:',u)});
+  else prompt('העתיקו את הכתובת:',u)};
 
 /* ---------- Siri: קיצורים שפותחים כתובת עם פעולה ---------- */
 // ?a=right|left|pump-right|pump-left|pump-both|switch|stop|which|last  ו-&lang=en לתשובות באנגלית
@@ -389,14 +581,13 @@ function siri(){
   var spots=[[.06,.10,.13,[1,.75,1.15,.8,1.05,.7,.95]],[.92,.04,.10,[.9,1.1,.8,1,.75,1.05]],[.97,.36,.12,[1.1,.8,.95,.7,1.05,.85,1]],
     [.02,.52,.10,[.85,1.1,.9,.7,1,.8]],[.55,.47,.07,[1,.8,1.1,.75,.9]],[.85,.74,.11,[.8,1.05,.9,1.15,.75,1,.85]],
     [.12,.86,.12,[1.05,.8,.95,1.1,.7,.9]],[.62,.98,.10,[.9,1.1,.75,1,.85]],[.40,.20,.05,[1,.8,1.1,.85,.95]]];
-  var W=390,H=844,svg=document.getElementById('cow'),NS='http://www.w3.org/2000/svg';
+  var W=390,H=844,svg=$('cow'),NS='http://www.w3.org/2000/svg';
   spots.forEach(function(s,k){var cx=s[0]*W,cy=s[1]*H,R=s[2]*W,w=s[3],n=w.length,pts=[],d='';
     for(var i=0;i<n;i++){var t=i/n*2*Math.PI;pts.push([cx+R*w[i]*Math.cos(t),cy+R*w[i]*Math.sin(t)])}
     var m=function(a,b){return [(a[0]+b[0])/2,(a[1]+b[1])/2]},st=m(pts[n-1],pts[0]);
     d+='M'+st[0].toFixed(1)+' '+st[1].toFixed(1);
     for(var j=0;j<n;j++){var q=m(pts[j],pts[(j+1)%n]);d+=' Q'+pts[j][0].toFixed(1)+' '+pts[j][1].toFixed(1)+' '+q[0].toFixed(1)+' '+q[1].toFixed(1)}
     var p=document.createElementNS(NS,'path');p.setAttribute('d',d+'Z');
-    // לכל כתם תנועה משלו
     p.style.setProperty('--d',(5+(k*1.7)%5).toFixed(1)+'s');
     p.style.setProperty('--del',(-(k*1.3)%4).toFixed(1)+'s');
     p.style.setProperty('--x',((k%2?1:-1)*(8+k%3*5))+'px');
@@ -406,12 +597,13 @@ function siri(){
 })();
 
 /* ---------- הפעלה ---------- */
+applyTheme();
 siri();
 render();
 setInterval(function(){if(data.active)render()},1000);
 setInterval(render,60000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden){data=load();render()}});
-window.addEventListener('storage',function(){data=load();render()});
+window.addEventListener('storage',function(){data=load();settings=loadSettings();applyTheme();render()});
 })();
 </script>
 </body>
