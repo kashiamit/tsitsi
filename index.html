@@ -211,11 +211,12 @@ input[type=date],input[type=time],input[type=number]{font:inherit;font-size:17px
 
   <button class="card" id="hist" aria-label="היסטוריה">
     <span class="grab"></span>
-    <span class="muted" style="font-size:13px;display:flex;justify-content:space-between"><span>החלקה למעלה להיסטוריה והוספה ידנית</span><span class="ver">גרסה 1.9</span></span>
+    <span class="muted" style="font-size:13px;display:flex;justify-content:space-between"><span>החלקה למעלה להיסטוריה והוספה ידנית</span><span class="ver">גרסה 2.0</span></span>
     <span id="histRows" style="display:flex;flex-direction:column;gap:7px"></span>
   </button>
 </main>
 
+<label id="hapticL" aria-hidden="true" style="position:fixed;left:-200px;top:0;opacity:0;pointer-events:none"><input type="checkbox" switch tabindex="-1"></label>
 <div id="toast" role="status" hidden><span id="toastText"></span><button id="undo">ביטול</button>
   <div id="chips" hidden><button data-ml="30">30</button><button data-ml="60">60</button><button data-ml="90">90</button><button data-ml="120">120</button><button data-ml="150">150</button></div></div>
 <div id="say" hidden><div><div id="sayText"></div><div style="font-size:15px;font-weight:500;margin-top:14px;color:var(--muted)">לחיצה להשמעה · Tap to hear</div></div></div>
@@ -262,6 +263,9 @@ input[type=date],input[type=time],input[type=number]{font:inherit;font-size:17px
     <h3>מצב לילה</h3>
     <div class="seg" id="setNight"><button data-v="auto">אוטומטי</button><button data-v="day">תמיד יום</button><button data-v="night">תמיד לילה</button></div>
     <p class="muted" style="font-size:13px;margin:6px 0 0">אוטומטי: לפי המצב הכהה של הטלפון.</p>
+    <h3>רטט</h3>
+    <div class="seg" id="setHaptic"><button data-v="on">מופעל</button><button data-v="off">כבוי</button></div>
+    <p class="muted" style="font-size:13px;margin:6px 0 0">רטט כפול כשמתחילים הנקה או שאיבה, ורטט אחד בהחלפת צד ובעצירה. באייפון צריך iOS 18 ומעלה.</p>
     <h3>ניקוי היסטוריה</h3>
     <div class="seg" id="clrMode"><button data-v="today">היום</button><button data-v="range">טווח תאריכים</button><button data-v="all">הכול</button></div>
     <div class="two" id="clrRange" hidden>
@@ -279,7 +283,7 @@ input[type=date],input[type=time],input[type=number]{font:inherit;font-size:17px
     </ol>
     <p class="muted" style="font-size:13px">בטלפון שבו Siri באנגלית משתמשים בשמות באנגלית, והתשובה באנגלית. כדי שהנתונים יהיו משותפים, כשמוסיפים את ציצי למסך הבית מכבים את "פתח כאפליקציית רשת" אם האפשרות מופיעה.</p>
     <div id="cmdList"></div>
-    <p class="muted ver" style="margin-top:16px">ציצי · גרסה 1.9 · הנתונים נשמרים רק בטלפון הזה</p>
+    <p class="muted ver" style="margin-top:16px">ציצי · גרסה 2.0 · הנתונים נשמרים רק בטלפון הזה</p>
   </div>
 </div>
 
@@ -325,7 +329,7 @@ var SCHEMES={
       pumpBg:'#2E1430',pumpFg:'#DDA6DA',pumpBorder:'#C58AC2',pumpBadgeBg:'#C58AC2',pumpBadgeFg:'#22081F'}}
 };
 function loadSettings(){var s;try{s=JSON.parse(localStorage.getItem(SKEY))}catch(e){}s=s||{};
-  if(!SCHEMES[s.scheme])s.scheme='peach';if(['auto','day','night'].indexOf(s.night)<0)s.night='auto';return s}
+  if(!SCHEMES[s.scheme])s.scheme='peach';if(['auto','day','night'].indexOf(s.night)<0)s.night='auto';if(s.haptic!=='off')s.haptic='on';return s}
 var settings=loadSettings();
 function saveSettings(){try{localStorage.setItem(SKEY,JSON.stringify(settings))}catch(e){}}
 var darkMQ=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
@@ -388,7 +392,12 @@ function ago(t,lang){var m=Math.max(0,Math.round((Date.now()-t)/M));
   if(lang==='en'){if(m<1)return 'just now';if(m<60)return m+' min ago';var h=Math.floor(m/60),r=m%60;if(h>=24)return Math.floor(h/24)+' d ago';return h+(r?':'+two(r):'')+' h ago'}
   if(m<1)return 'ממש עכשיו';if(m<60)return 'לפני '+m+' דק׳';var h2=Math.floor(m/60),r2=m%60;if(h2>=24)return 'לפני '+Math.floor(h2/24)+' ימים';return 'לפני '+h2+(r2?':'+two(r2):'')+' ש׳'}
 function isToday(t){return new Date(t).toDateString()===new Date().toDateString()}
-function buzz(){try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
+/* רטט: באייפון אין navigator.vibrate, אז לוחצים על מתג switch נסתר, שב-Safari 18 ומעלה מפעיל את מנוע הרטט.
+   עובד רק בתגובה ללחיצה של המשתמשת. באנדרואיד משתמשים ב-navigator.vibrate */
+function haptic(n){if(settings.haptic==='off')return;n=n||1;
+  try{if(navigator.vibrate&&navigator.vibrate(n>1?[25,70,25]:20))return}catch(e){}
+  var l=$('hapticL');if(!l)return;for(var i=0;i<n;i++)setTimeout(function(){l.click()},i*130)}
+function buzz(){haptic(1)}
 function sumLine(list){var n=0,p=0,ml=0;list.forEach(function(f){if(f.kind==='pump'){p++;ml+=f.ml||0}else n++});
   var out=[n+' הנקות'];if(p)out.push(p+' שאיבות');if(ml)out.push(ml+' מ״ל');return out.join(' · ')}
 function sidesText(f){var seen=[];segsOf(f).forEach(function(g){if(seen[seen.length-1]!==g.side)seen.push(g.side)});
@@ -440,9 +449,9 @@ function showToast(f){lastStopped=f;
   $('toastText').textContent='נשמר · '+mins(f)+' דק׳ · '+sidesText(f)+(f.kind==='pump'?' · כמה מ״ל?':'');
   $('chips').hidden=f.kind!=='pump';
   $('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,f.kind==='pump'?15000:5000)}
-function tap(s){buzz();data=load();var a=data.active;
-  if(a&&a.side===s){var f=stop();if(f)showToast(f)}
-  else if(a){switchTo(s)} else {start(s,data.mode)}
+function tap(s){data=load();var a=data.active;
+  if(a&&a.side===s){haptic(1);var f=stop();if(f)showToast(f)}
+  else if(a){haptic(1);switchTo(s)} else {haptic(2);start(s,data.mode)}
   render()}
 $('right').onclick=function(){tap('right')};
 $('left').onclick=function(){tap('left')};
@@ -535,7 +544,7 @@ function baseUrl(){return location.origin+location.pathname}
 function renderSettings(){
   $('setScheme').innerHTML=Object.keys(SCHEMES).map(function(k){var s=SCHEMES[k];
     return '<button class="swatch" data-v="'+k+'" aria-pressed="'+(settings.scheme===k)+'"><i style="background:'+s.dot+'"></i>'+s.name+'</button>'}).join('');
-  segPick('setNight',settings.night);
+  segPick('setNight',settings.night);segPick('setHaptic',settings.haptic);
   $('cmdList').innerHTML=CMDS.map(function(c){var he=baseUrl()+'?a='+c[0],en=he+'&lang=en';
     return '<div class="cmd"><div><b>'+c[1]+'</b><span>'+c[2]+' · '+c[3]+'</span></div>'+
       '<button class="copy" data-url="'+esc(he)+'">העתקה</button><button class="copy" data-url="'+esc(en)+'">English</button></div>'}).join('')}
@@ -543,6 +552,7 @@ $('openSettings').onclick=function(){data=load();renderSettings();clrRefresh();$
 $('setClose').onclick=function(){$('settings').hidden=true};
 $('setScheme').onclick=function(e){var b=e.target.closest&&e.target.closest('[data-v]');if(!b)return;settings.scheme=b.getAttribute('data-v');saveSettings();applyTheme();renderSettings()};
 $('setNight').onclick=function(e){var v=e.target.getAttribute&&e.target.getAttribute('data-v');if(!v)return;settings.night=v;saveSettings();applyTheme();renderSettings()};
+$('setHaptic').onclick=function(e){var v=e.target.getAttribute&&e.target.getAttribute('data-v');if(!v)return;settings.haptic=v;saveSettings();renderSettings();if(v==='on')haptic(1)};
 $('cmdList').onclick=function(e){var b=e.target.closest&&e.target.closest('[data-url]');if(!b)return;var u=b.getAttribute('data-url'),old=b.textContent;
   function done(){b.textContent='הועתק ✓';setTimeout(function(){b.textContent=old},1500)}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(done,function(){prompt('העתיקו את הכתובת:',u)});
