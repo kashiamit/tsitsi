@@ -71,6 +71,9 @@ h1{margin:0;font-size:30px;font-weight:800;color:var(--brand);letter-spacing:-.5
 .side:active{transform:scale(.97)}
 .side.on{background:var(--accBg);color:var(--accFg);border-color:var(--accBorder)}
 .side>span:not(.meter):not(.cowfx){position:relative;z-index:1}
+.hap{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:.011;z-index:3;cursor:pointer}
+body.nohap .hap{display:none}
+.mode button{position:relative}
 .side .name{font-size:min(46px,calc((100cqw - 4px) / 2.8));font-weight:800;line-height:1.1}
 .side .sub{font-size:min(17px,calc(100cqw / 7));text-align:center;font-weight:500;font-variant-numeric:tabular-nums}
 .badge{font-size:15px;font-weight:700;padding:6px 12px;max-width:100%;border-radius:999px;background:var(--badgeBg);color:var(--badgeFg);display:inline-flex;align-items:center;gap:6px}
@@ -184,13 +187,14 @@ input[type=date],input[type=time],input[type=number]{font:inherit;font-size:17px
   </section>
 
   <div class="mode" role="group" aria-label="מצב">
-    <button id="m-nurse" aria-pressed="true"><svg class="nurse" viewBox="0 0 56 40" aria-hidden="true"><path d="M57 2.5 C43 2.5 33.5 10.5 33.5 21 C33.5 31.5 43 38.5 57 38.5" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="37.2" cy="22.6" r="4.4" fill="currentColor" fill-opacity=".55"/><path d="M4 40 C4 32.5 9 28.5 14.5 29.5 C20.5 30.6 26.5 31.5 30.5 34 C33.5 36 34 40 34 40 Z" fill="currentColor" fill-opacity=".45"/><path fill-rule="evenodd" fill="currentColor" d="M20 9 C26.5 9 30.6 13 31.3 17.2 L32.8 18.6 C33.4 19.2 33.2 20.1 32.4 20.4 L31.6 20.7 L33.6 22.4 C34.1 22.9 33.9 23.7 33.2 23.9 L31.4 24.5 C30.2 28.5 25.8 31 20 31 C13.9 31 9 26.1 9 20 C9 13.9 13.9 9 20 9 Z M24.3 17.6 C25.5 19.1 27.4 19.1 28.5 17.6 C27.4 18.5 25.4 18.5 24.3 17.6 Z"/><path d="M19.5 9.3 C19.8 6.4 23.6 5.4 25.6 7.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="34.6" cy="31.6" r="3.2" fill="currentColor"/></svg>הנקה</button>
-    <button id="m-pump" aria-pressed="false"><svg class="nurse" viewBox="-1 -1 58 42" aria-hidden="true"><path d="M3 6 C14 12 20 15 26 15.5 L26 24.5 C20 25 14 28 3 34 Z" fill="currentColor" fill-opacity=".3" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><rect x="26" y="16" width="7" height="8" fill="currentColor"/><rect x="33" y="8" width="17" height="30" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="35.5" y="22" width="12" height="13.5" rx="2" fill="currentColor"/><rect x="37" y="3" width="9" height="5" rx="1.5" fill="currentColor"/></svg>שאיבה</button>
+    <button id="m-nurse" aria-pressed="true"><input type="checkbox" switch class="hap" tabindex="-1" aria-hidden="true"><svg class="nurse" viewBox="0 0 56 40" aria-hidden="true"><path d="M57 2.5 C43 2.5 33.5 10.5 33.5 21 C33.5 31.5 43 38.5 57 38.5" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="37.2" cy="22.6" r="4.4" fill="currentColor" fill-opacity=".55"/><path d="M4 40 C4 32.5 9 28.5 14.5 29.5 C20.5 30.6 26.5 31.5 30.5 34 C33.5 36 34 40 34 40 Z" fill="currentColor" fill-opacity=".45"/><path fill-rule="evenodd" fill="currentColor" d="M20 9 C26.5 9 30.6 13 31.3 17.2 L32.8 18.6 C33.4 19.2 33.2 20.1 32.4 20.4 L31.6 20.7 L33.6 22.4 C34.1 22.9 33.9 23.7 33.2 23.9 L31.4 24.5 C30.2 28.5 25.8 31 20 31 C13.9 31 9 26.1 9 20 C9 13.9 13.9 9 20 9 Z M24.3 17.6 C25.5 19.1 27.4 19.1 28.5 17.6 C27.4 18.5 25.4 18.5 24.3 17.6 Z"/><path d="M19.5 9.3 C19.8 6.4 23.6 5.4 25.6 7.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="34.6" cy="31.6" r="3.2" fill="currentColor"/></svg>הנקה</button>
+    <button id="m-pump" aria-pressed="false"><input type="checkbox" switch class="hap" tabindex="-1" aria-hidden="true"><svg class="nurse" viewBox="-1 -1 58 42" aria-hidden="true"><path d="M3 6 C14 12 20 15 26 15.5 L26 24.5 C20 25 14 28 3 34 Z" fill="currentColor" fill-opacity=".3" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><rect x="26" y="16" width="7" height="8" fill="currentColor"/><rect x="33" y="8" width="17" height="30" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="35.5" y="22" width="12" height="13.5" rx="2" fill="currentColor"/><rect x="37" y="3" width="9" height="5" rx="1.5" fill="currentColor"/></svg>שאיבה</button>
   </div>
   <div class="legend" aria-hidden="true"><span><i class="sw nurse-sw"></i>הנקה</span><span><i class="sw pump-sw"></i>שאיבה</span><span>זמן לכל צד ב־24 שעות</span></div>
 
   <div class="sides">
     <button class="side" id="right">
+      <input type="checkbox" switch class="hap" tabindex="-1" aria-hidden="true">
       <span class="badge off"></span>
       <span class="big off"></span>
       <span class="name">ימין</span>
@@ -199,6 +203,7 @@ input[type=date],input[type=time],input[type=number]{font:inherit;font-size:17px
       <span class="meter" aria-hidden="true"><span class="bar nurse"><em></em><i></i></span><span class="bar pump"><em></em><i></i></span></span>
     </button>
     <button class="side" id="left">
+      <input type="checkbox" switch class="hap" tabindex="-1" aria-hidden="true">
       <span class="badge off"></span>
       <span class="big off"></span>
       <span class="name">שמאל</span>
@@ -207,16 +212,15 @@ input[type=date],input[type=time],input[type=number]{font:inherit;font-size:17px
       <span class="meter" aria-hidden="true"><span class="bar nurse"><em></em><i></i></span><span class="bar pump"><em></em><i></i></span></span>
     </button>
   </div>
-  <button id="both" class="off"><span class="cowfx" aria-hidden="true"></span><span style="position:relative">שני הצדדים <small id="bothSub"></small></span></button>
+  <button id="both" class="off"><input type="checkbox" switch class="hap" tabindex="-1" aria-hidden="true"><span class="cowfx" aria-hidden="true"></span><span style="position:relative">שני הצדדים <small id="bothSub"></small></span></button>
 
   <button class="card" id="hist" aria-label="היסטוריה">
     <span class="grab"></span>
-    <span class="muted" style="font-size:13px;display:flex;justify-content:space-between"><span>החלקה למעלה להיסטוריה והוספה ידנית</span><span class="ver">גרסה 2.0</span></span>
+    <span class="muted" style="font-size:13px;display:flex;justify-content:space-between"><span>החלקה למעלה להיסטוריה והוספה ידנית</span><span class="ver">גרסה 2.1</span></span>
     <span id="histRows" style="display:flex;flex-direction:column;gap:7px"></span>
   </button>
 </main>
 
-<label id="hapticL" aria-hidden="true" style="position:fixed;left:-200px;top:0;opacity:0;pointer-events:none"><input type="checkbox" switch tabindex="-1"></label>
 <div id="toast" role="status" hidden><span id="toastText"></span><button id="undo">ביטול</button>
   <div id="chips" hidden><button data-ml="30">30</button><button data-ml="60">60</button><button data-ml="90">90</button><button data-ml="120">120</button><button data-ml="150">150</button></div></div>
 <div id="say" hidden><div><div id="sayText"></div><div style="font-size:15px;font-weight:500;margin-top:14px;color:var(--muted)">לחיצה להשמעה · Tap to hear</div></div></div>
@@ -265,7 +269,7 @@ input[type=date],input[type=time],input[type=number]{font:inherit;font-size:17px
     <p class="muted" style="font-size:13px;margin:6px 0 0">אוטומטי: לפי המצב הכהה של הטלפון.</p>
     <h3>רטט</h3>
     <div class="seg" id="setHaptic"><button data-v="on">מופעל</button><button data-v="off">כבוי</button></div>
-    <p class="muted" style="font-size:13px;margin:6px 0 0">רטט כפול כשמתחילים הנקה או שאיבה, ורטט אחד בהחלפת צד ובעצירה. באייפון צריך iOS 18 ומעלה.</p>
+    <p class="muted" style="font-size:13px;margin:6px 0 0">רטט קצר בכל לחיצה על צד או על המתג. באייפון צריך iOS 18 ומעלה, ו"רטט המערכת" מופעל בהגדרות האייפון.</p>
     <h3>ניקוי היסטוריה</h3>
     <div class="seg" id="clrMode"><button data-v="today">היום</button><button data-v="range">טווח תאריכים</button><button data-v="all">הכול</button></div>
     <div class="two" id="clrRange" hidden>
@@ -283,7 +287,7 @@ input[type=date],input[type=time],input[type=number]{font:inherit;font-size:17px
     </ol>
     <p class="muted" style="font-size:13px">בטלפון שבו Siri באנגלית משתמשים בשמות באנגלית, והתשובה באנגלית. כדי שהנתונים יהיו משותפים, כשמוסיפים את ציצי למסך הבית מכבים את "פתח כאפליקציית רשת" אם האפשרות מופיעה.</p>
     <div id="cmdList"></div>
-    <p class="muted ver" style="margin-top:16px">ציצי · גרסה 2.0 · הנתונים נשמרים רק בטלפון הזה</p>
+    <p class="muted ver" style="margin-top:16px">ציצי · גרסה 2.1 · הנתונים נשמרים רק בטלפון הזה</p>
   </div>
 </div>
 
@@ -320,6 +324,13 @@ var SCHEMES={
     night:{bg:'#090A12',text:'#8FA0E8',muted:'#8A93BE',brand:'#8FA0E8',card:'rgba(16,18,32,.86)',accBg:'#18204A',accFg:'#AFBDF5',accBorder:'#8FA0E8',
       idleBg:'rgba(16,18,32,.86)',idleFg:'#8794CC',idleBorder:'#23273D',badgeBg:'#8FA0E8',badgeFg:'#0A0F2A',sheet:'#10121F',line:'#23273D',field:'#090A12',
       pumpBg:'#0F2E2D',pumpFg:'#8FDAD4',pumpBorder:'#5BB8B2',pumpBadgeBg:'#5BB8B2',pumpBadgeFg:'#06201F'}},
+  bw:{name:'שחור לבן',dot:'linear-gradient(90deg,#111 50%,#fff 50%)',spotDay:['.2','.42'],
+    day:{bg:'#FFFFFF',text:'#111111',muted:'#555555',brand:'#111111',card:'rgba(240,240,240,.9)',accBg:'#111111',accFg:'#FFFFFF',accBorder:'#111111',
+      idleBg:'rgba(255,255,255,.88)',idleFg:'#111111',idleBorder:'#D4D4D4',badgeBg:'#FFFFFF',badgeFg:'#111111',sheet:'#FFFFFF',line:'#E2E2E2',field:'#FFFFFF',
+      pumpBg:'#5C5C5C',pumpFg:'#FFFFFF',pumpBorder:'#5C5C5C',pumpBadgeBg:'#FFFFFF',pumpBadgeFg:'#333333'},
+    night:{bg:'#000000',text:'#EEEEEE',muted:'#A0A0A0',brand:'#FFFFFF',card:'rgba(22,22,22,.9)',accBg:'#FFFFFF',accFg:'#000000',accBorder:'#FFFFFF',
+      idleBg:'rgba(18,18,18,.9)',idleFg:'#DDDDDD',idleBorder:'#3A3A3A',badgeBg:'#000000',badgeFg:'#FFFFFF',sheet:'#141414',line:'#2E2E2E',field:'#000000',
+      pumpBg:'#9A9A9A',pumpFg:'#000000',pumpBorder:'#9A9A9A',pumpBadgeBg:'#000000',pumpBadgeFg:'#FFFFFF'}},
   sage:{name:'ירוק',dot:'#3F7A4E',
     day:{bg:'#F5FAF4',text:'#15241A',muted:'#4C5F4F',brand:'#3F7A4E',card:'rgba(226,241,226,.86)',accBg:'#3F7A4E',accFg:'#FFFFFF',accBorder:'#3F7A4E',
       idleBg:'rgba(255,255,255,.84)',idleFg:'#15241A',idleBorder:'#D3E5D2',badgeBg:'#FFFFFF',badgeFg:'#2B5C38',sheet:'#FFFFFF',line:'#D3E5D2',field:'#FFFFFF',
@@ -336,7 +347,8 @@ var darkMQ=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
 function isNight(){return settings.night==='night'||(settings.night==='auto'&&darkMQ&&darkMQ.matches)}
 function applyTheme(){var night=isNight(),p=SCHEMES[settings.scheme][night?'night':'day'],r=document.documentElement.style;
   Object.keys(p).forEach(function(k){r.setProperty('--'+k,p[k])});
-  r.setProperty('--spot',night?'#FFFFFF':'#1A1410');r.setProperty('--spotOp',night?'.08':'.14');r.setProperty('--spotOpRun',night?'.16':'.32');
+  var sc=SCHEMES[settings.scheme],sd=sc.spotDay||['.14','.32'];
+  r.setProperty('--spot',night?'#FFFFFF':'#1A1410');r.setProperty('--spotOp',night?'.08':sd[0]);r.setProperty('--spotOpRun',night?'.16':sd[1]);
   r.setProperty('color-scheme',night?'dark':'light');
   $('themeColor').setAttribute('content',p.bg)}
 if(darkMQ){var onMQ=function(){applyTheme()};darkMQ.addEventListener?darkMQ.addEventListener('change',onMQ):darkMQ.addListener(onMQ)}
@@ -392,11 +404,10 @@ function ago(t,lang){var m=Math.max(0,Math.round((Date.now()-t)/M));
   if(lang==='en'){if(m<1)return 'just now';if(m<60)return m+' min ago';var h=Math.floor(m/60),r=m%60;if(h>=24)return Math.floor(h/24)+' d ago';return h+(r?':'+two(r):'')+' h ago'}
   if(m<1)return 'ממש עכשיו';if(m<60)return 'לפני '+m+' דק׳';var h2=Math.floor(m/60),r2=m%60;if(h2>=24)return 'לפני '+Math.floor(h2/24)+' ימים';return 'לפני '+h2+(r2?':'+two(r2):'')+' ש׳'}
 function isToday(t){return new Date(t).toDateString()===new Date().toDateString()}
-/* רטט: באייפון אין navigator.vibrate, אז לוחצים על מתג switch נסתר, שב-Safari 18 ומעלה מפעיל את מנוע הרטט.
-   עובד רק בתגובה ללחיצה של המשתמשת. באנדרואיד משתמשים ב-navigator.vibrate */
+/* רטט: באייפון אין navigator.vibrate. מתחת לאצבע יש מתג switch שקוף, ו-Safari רוטט כשנוגעים בו ישירות
+   (מ-iOS 26.5 לחיצה מתוכנתת על מתג כבר לא רוטטת). באנדרואיד משתמשים ב-navigator.vibrate */
 function haptic(n){if(settings.haptic==='off')return;n=n||1;
-  try{if(navigator.vibrate&&navigator.vibrate(n>1?[25,70,25]:20))return}catch(e){}
-  var l=$('hapticL');if(!l)return;for(var i=0;i<n;i++)setTimeout(function(){l.click()},i*130)}
+  try{navigator.vibrate&&navigator.vibrate(n>1?[25,70,25]:20)}catch(e){}}
 function buzz(){haptic(1)}
 function sumLine(list){var n=0,p=0,ml=0;list.forEach(function(f){if(f.kind==='pump'){p++;ml+=f.ml||0}else n++});
   var out=[n+' הנקות'];if(p)out.push(p+' שאיבות');if(ml)out.push(ml+' מ״ל');return out.join(' · ')}
@@ -409,6 +420,7 @@ function render(){
   var a=data.active, next=nextSide(), kind=a?a.kind:data.mode, pump=kind==='pump';
   document.body.classList.toggle('pump',pump);
   document.body.classList.toggle('running',!!a);
+  document.body.classList.toggle('nohap',settings.haptic==='off');
   $('today').textContent='היום · '+sumLine(data.history.filter(function(f){return isToday(f.start)}));
   ['nurse','pump'].forEach(function(k){var b=$('m-'+k);b.setAttribute('aria-pressed',String(data.mode===k));b.disabled=!!a});
 
@@ -552,7 +564,7 @@ $('openSettings').onclick=function(){data=load();renderSettings();clrRefresh();$
 $('setClose').onclick=function(){$('settings').hidden=true};
 $('setScheme').onclick=function(e){var b=e.target.closest&&e.target.closest('[data-v]');if(!b)return;settings.scheme=b.getAttribute('data-v');saveSettings();applyTheme();renderSettings()};
 $('setNight').onclick=function(e){var v=e.target.getAttribute&&e.target.getAttribute('data-v');if(!v)return;settings.night=v;saveSettings();applyTheme();renderSettings()};
-$('setHaptic').onclick=function(e){var v=e.target.getAttribute&&e.target.getAttribute('data-v');if(!v)return;settings.haptic=v;saveSettings();renderSettings();if(v==='on')haptic(1)};
+$('setHaptic').onclick=function(e){var v=e.target.getAttribute&&e.target.getAttribute('data-v');if(!v)return;settings.haptic=v;saveSettings();renderSettings();render()};
 $('cmdList').onclick=function(e){var b=e.target.closest&&e.target.closest('[data-url]');if(!b)return;var u=b.getAttribute('data-url'),old=b.textContent;
   function done(){b.textContent='הועתק ✓';setTimeout(function(){b.textContent=old},1500)}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(done,function(){prompt('העתיקו את הכתובת:',u)});
