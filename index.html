@@ -120,6 +120,20 @@ body.running .side.on .cowfx,body.running #both.on .cowfx{opacity:.16;animation:
 #chips button{flex:1;min-width:52px;border:2px solid currentColor;border-radius:999px;font-size:16px;min-height:44px;padding:0 6px}
 #say{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:30px;background:rgba(0,0,0,.45)}
 #say[hidden]{display:none}
+#prNext{font-size:14px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:6px}
+#prNext[hidden],#prAlert[hidden]{display:none}
+#prNext svg{width:16px;height:16px}
+#prAlert{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.5)}
+#prAlert>div{background:var(--sheet);color:var(--text);border-radius:28px;padding:26px 22px;max-width:420px;width:100%;text-align:center}
+#prAlert h2{margin:6px 0 4px;font-size:26px}
+#prAlert .actions{flex-direction:column}
+.times{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.tchip{display:inline-flex;align-items:center;gap:4px;border:2px solid var(--idleBorder);border-radius:999px;padding:0 4px 0 12px;font-size:16px;font-variant-numeric:tabular-nums;min-height:40px;direction:ltr}
+.tchip button{border:0;background:transparent;color:var(--muted);font-size:18px;min-width:32px;min-height:36px}
+.addrow{display:flex;gap:8px}
+.addrow input{flex:1}
+.addrow button{flex:none;min-height:46px;border-radius:12px;border:2px solid var(--idleBorder);background:transparent;color:var(--brand);font-size:16px;font-weight:700;padding:0 16px}
+.note{font-size:13px;color:var(--muted);margin:6px 0 0;line-height:1.5}
 #say>div{background:var(--sheet);color:var(--text);border-radius:28px;padding:28px 24px;font-size:28px;font-weight:800;text-align:center;max-width:420px}
 
 /* גיליונות: היסטוריה, עריכה, הגדרות */
@@ -184,6 +198,7 @@ input[type=date],input[type=time],input[type=number]{font:inherit;font-size:17px
   <section class="card" id="status" aria-live="polite">
     <div class="label" id="stLabel"></div>
     <div class="big" id="stText"></div>
+    <div id="prNext" hidden></div>
   </section>
 
   <div class="mode" role="group" aria-label="מצב">
@@ -216,13 +231,19 @@ input[type=date],input[type=time],input[type=number]{font:inherit;font-size:17px
 
   <button class="card" id="hist" aria-label="היסטוריה">
     <span class="grab"></span>
-    <span class="muted" style="font-size:13px;display:flex;justify-content:space-between"><span>החלקה למעלה להיסטוריה והוספה ידנית</span><span class="ver">גרסה 2.1</span></span>
+    <span class="muted" style="font-size:13px;display:flex;justify-content:space-between"><span>החלקה למעלה להיסטוריה והוספה ידנית</span><span class="ver">גרסה 2.2</span></span>
     <span id="histRows" style="display:flex;flex-direction:column;gap:7px"></span>
   </button>
 </main>
 
 <div id="toast" role="status" hidden><span id="toastText"></span><button id="undo">ביטול</button>
   <div id="chips" hidden><button data-ml="30">30</button><button data-ml="60">60</button><button data-ml="90">90</button><button data-ml="120">120</button><button data-ml="150">150</button></div></div>
+<div id="prAlert" hidden role="alertdialog" aria-labelledby="prTitle"><div>
+  <div style="color:var(--pumpBg)"><svg class="nurse" style="width:84px;height:60px" viewBox="-1 -1 58 42" aria-hidden="true"><path d="M3 6 C14 12 20 15 26 15.5 L26 24.5 C20 25 14 28 3 34 Z" fill="currentColor" fill-opacity=".3" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><rect x="26" y="16" width="7" height="8" fill="currentColor"/><rect x="33" y="8" width="17" height="30" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="35.5" y="22" width="12" height="13.5" rx="2" fill="currentColor"/><rect x="37" y="3" width="9" height="5" rx="1.5" fill="currentColor"/></svg></div>
+  <h2 id="prTitle">זמן לשאוב</h2>
+  <p class="muted" id="prSub" style="margin:0 0 14px"></p>
+  <div class="actions"><button class="primary" id="prStart">מעבר לשאיבה</button><button class="secondary" id="prLater">אחר כך</button></div>
+</div></div>
 <div id="say" hidden><div><div id="sayText"></div><div style="font-size:15px;font-weight:500;margin-top:14px;color:var(--muted)">לחיצה להשמעה · Tap to hear</div></div></div>
 
 <!-- היסטוריה -->
@@ -267,6 +288,28 @@ input[type=date],input[type=time],input[type=number]{font:inherit;font-size:17px
     <h3>מצב לילה</h3>
     <div class="seg" id="setNight"><button data-v="auto">אוטומטי</button><button data-v="day">תמיד יום</button><button data-v="night">תמיד לילה</button></div>
     <p class="muted" style="font-size:13px;margin:6px 0 0">אוטומטי: לפי המצב הכהה של הטלפון.</p>
+    <h3>תזכורת לשאיבה</h3>
+    <div class="seg" id="prOn"><button data-v="on">מופעלת</button><button data-v="off">כבויה</button></div>
+    <div id="prBox">
+      <div class="field"><span class="lbl">מתי</span>
+        <div class="seg" id="prType"><button data-v="fixed">בשעות קבועות</button><button data-v="interval">כל כמה שעות</button></div></div>
+      <div id="prFixed">
+        <div class="times" id="prTimes"></div>
+        <div class="addrow"><input type="time" id="prNew" aria-label="שעה חדשה"><button id="prAdd">הוספה</button></div>
+      </div>
+      <div id="prInterval">
+        <div class="field"><label for="prEvery">כל כמה שעות</label><input type="number" id="prEvery" inputmode="decimal" min="1" max="12" step="0.5"></div>
+        <div class="two">
+          <div class="field"><label for="prFrom">משעה</label><input type="time" id="prFrom"></div>
+          <div class="field"><label for="prTo">עד שעה</label><input type="time" id="prTo"></div>
+        </div>
+        <p class="note" id="prList"></p>
+      </div>
+      <div class="actions" style="margin-top:12px"><button class="primary" id="prCal">הוספה ליומן של האייפון</button></div>
+      <p class="note">ההתראות מגיעות מהיומן של האייפון, גם כשציצי סגורה. האייפון ישאל אם להוסיף אותן, ורק אחרי אישור הן יקפצו.
+      כשציצי פתוחה מופיע גם חלון "זמן לשאוב", אלא אם שאבת בשעה האחרונה.
+      כדי לשנות את השעות: מוחקים ביומן את האירוע "ציצי · זמן לשאוב" (בוחרים "מחק את כל האירועים העתידיים") ומוסיפים שוב.</p>
+    </div>
     <h3>רטט</h3>
     <div class="seg" id="setHaptic"><button data-v="on">מופעל</button><button data-v="off">כבוי</button></div>
     <p class="muted" style="font-size:13px;margin:6px 0 0">רטט קצר בכל לחיצה על צד או על המתג. באייפון צריך iOS 18 ומעלה, ו"רטט המערכת" מופעל בהגדרות האייפון.</p>
@@ -287,7 +330,7 @@ input[type=date],input[type=time],input[type=number]{font:inherit;font-size:17px
     </ol>
     <p class="muted" style="font-size:13px">בטלפון שבו Siri באנגלית משתמשים בשמות באנגלית, והתשובה באנגלית. כדי שהנתונים יהיו משותפים, כשמוסיפים את ציצי למסך הבית מכבים את "פתח כאפליקציית רשת" אם האפשרות מופיעה.</p>
     <div id="cmdList"></div>
-    <p class="muted ver" style="margin-top:16px">ציצי · גרסה 2.1 · הנתונים נשמרים רק בטלפון הזה</p>
+    <p class="muted ver" style="margin-top:16px">ציצי · גרסה 2.2 · הנתונים נשמרים רק בטלפון הזה</p>
   </div>
 </div>
 
@@ -340,7 +383,10 @@ var SCHEMES={
       pumpBg:'#2E1430',pumpFg:'#DDA6DA',pumpBorder:'#C58AC2',pumpBadgeBg:'#C58AC2',pumpBadgeFg:'#22081F'}}
 };
 function loadSettings(){var s;try{s=JSON.parse(localStorage.getItem(SKEY))}catch(e){}s=s||{};
-  if(!SCHEMES[s.scheme])s.scheme='peach';if(['auto','day','night'].indexOf(s.night)<0)s.night='auto';if(s.haptic!=='off')s.haptic='on';return s}
+  if(!SCHEMES[s.scheme])s.scheme='peach';if(['auto','day','night'].indexOf(s.night)<0)s.night='auto';if(s.haptic!=='off')s.haptic='on';
+  var pr=s.pr||{};s.pr={on:pr.on===true,type:pr.type==='interval'?'interval':'fixed',
+    times:Array.isArray(pr.times)&&pr.times.length?pr.times:['09:00','13:00','17:00','21:00'],
+    every:+pr.every>0?+pr.every:3,from:pr.from||'07:00',to:pr.to||'22:00',fired:pr.fired||{}};return s}
 var settings=loadSettings();
 function saveSettings(){try{localStorage.setItem(SKEY,JSON.stringify(settings))}catch(e){}}
 var darkMQ=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
@@ -452,6 +498,7 @@ function render(){
   var rows=data.history.slice(0,3).map(function(f){
     return '<span class="row"><b class="ic">'+(f.kind==='pump'?PUMP:NURSE)+sidesText(f)+'</b><span class="muted">'+mins(f)+' דק׳'+(f.ml?' · '+f.ml+' מ״ל':'')+'</span><span>'+whenShort(f.start)+'</span></span>'});
   $('histRows').innerHTML=rows.length?rows.join(''):'<span class="muted">עוד אין רשומות</span>';
+  prRender();
 }
 
 /* ---------- לחיצות ---------- */
@@ -556,7 +603,7 @@ function baseUrl(){return location.origin+location.pathname}
 function renderSettings(){
   $('setScheme').innerHTML=Object.keys(SCHEMES).map(function(k){var s=SCHEMES[k];
     return '<button class="swatch" data-v="'+k+'" aria-pressed="'+(settings.scheme===k)+'"><i style="background:'+s.dot+'"></i>'+s.name+'</button>'}).join('');
-  segPick('setNight',settings.night);segPick('setHaptic',settings.haptic);
+  segPick('setNight',settings.night);prSettingsRender();segPick('setHaptic',settings.haptic);
   $('cmdList').innerHTML=CMDS.map(function(c){var he=baseUrl()+'?a='+c[0],en=he+'&lang=en';
     return '<div class="cmd"><div><b>'+c[1]+'</b><span>'+c[2]+' · '+c[3]+'</span></div>'+
       '<button class="copy" data-url="'+esc(he)+'">העתקה</button><button class="copy" data-url="'+esc(en)+'">English</button></div>'}).join('')}
@@ -595,6 +642,77 @@ $('clrGo').onclick=function(){data=load();var t=clrTargets();if(!t)return;
   data.history=data.history.filter(function(f){return !ids[f.id]});
   if(clr.mode==='all')data.active=null;
   save(data);render();clrRefresh();$('clrInfo').textContent='נמחק ✓'};
+
+/* ---------- תזכורת לשאיבה ---------- */
+var BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>';
+function toMin(t){var p=String(t).split(':');return (+p[0])*60+(+p[1]||0)}
+function fromMin(m){m=((Math.round(m)%1440)+1440)%1440;return two(Math.floor(m/60))+':'+two(m%60)}
+function prTimes(){var pr=settings.pr;
+  if(pr.type==='fixed')return pr.times.slice().sort(function(a,b){return toMin(a)-toMin(b)});
+  var st=toMin(pr.from),span=(toMin(pr.to)-st+1440)%1440||1440,step=Math.max(30,Math.round(pr.every*60)),out=[];
+  for(var m=0;m<=span&&out.length<48;m+=step){var t=fromMin(st+m);if(out.indexOf(t)<0)out.push(t)}
+  return out.sort(function(a,b){return toMin(a)-toMin(b)})}
+function prNextTime(){var ts=prTimes();if(!ts.length)return null;var now=new Date(),nm=now.getHours()*60+now.getMinutes();
+  for(var i=0;i<ts.length;i++)if(toMin(ts[i])>nm)return {t:ts[i],tomorrow:false};
+  return {t:ts[0],tomorrow:true}}
+function lastPumpEnd(){for(var i=0;i<data.history.length;i++)if(data.history[i].kind==='pump')return data.history[i].end;return 0}
+function prRender(){var el=$('prNext');
+  if(!settings.pr.on){el.hidden=true;return}
+  var n=prNextTime();if(!n){el.hidden=true;return}
+  el.hidden=false;el.innerHTML=BELL+'שאיבה הבאה: '+(n.tomorrow?'מחר ':'')+'<bdi>'+n.t+'</bdi>'}
+// כשציצי פתוחה: חלון "זמן לשאוב" בזמן התזכורת (עד 15 דקות אחרי), אלא אם שואבת עכשיו או שאבה בשעה האחרונה
+function prCheck(){if(!settings.pr.on||!$('prAlert').hidden)return;
+  var now=new Date(),day=isoDate(now),nm=now.getHours()*60+now.getMinutes();
+  prTimes().forEach(function(t){var d=nm-toMin(t),key=day+' '+t;
+    if(d<0||d>15||settings.pr.fired[key])return;
+    settings.pr.fired[key]=1;
+    Object.keys(settings.pr.fired).forEach(function(k){if(k.slice(0,10)<isoDate(Date.now()-2*DAY))delete settings.pr.fired[k]});
+    saveSettings();
+    if((data.active&&data.active.kind==='pump')||Date.now()-lastPumpEnd()<60*M)return;
+    var lp=lastPumpEnd();
+    $('prSub').textContent='תזכורת של '+t+(lp?' · שאיבה אחרונה '+ago(lp):'');
+    $('prAlert').hidden=false})}
+$('prStart').onclick=function(){$('prAlert').hidden=true;if(!data.active){data.mode='pump';save(data)}haptic(1);render()};
+$('prLater').onclick=function(){$('prAlert').hidden=true};
+
+function icsEscape(t){return String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n')}
+function icsFold(line){var out=[],cur='',len=0;
+  // שורות עד 75 בתים, כנדרש בתקן
+  for(var i=0;i<line.length;i++){var ch=line[i],b=new TextEncoder().encode(ch).length;
+    if(len+b>(out.length?74:75)){out.push(cur);cur='';len=0}cur+=ch;len+=b}
+  out.push(cur);return out.join('\r\n ')}
+function buildIcs(){var ts=prTimes(),d=new Date(),stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  var ymd=d.getFullYear()+two(d.getMonth()+1)+two(d.getDate()),url=baseUrl();
+  var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Tsitsi//Pump reminders//HE','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:ציצי'];
+  ts.forEach(function(t){var hm=t.replace(':','');
+    L.push('BEGIN:VEVENT','UID:tsitsi-pump-'+hm+'@kashiamit.github.io','DTSTAMP:'+stamp,'DTSTART:'+ymd+'T'+hm+'00','DURATION:PT15M','RRULE:FREQ=DAILY',
+      'SUMMARY:'+icsEscape('ציצי · זמן לשאוב'),'DESCRIPTION:'+icsEscape('תזכורת לשאיבה מציצי. לפתיחת ציצי: '+url),'URL:'+url,'TRANSP:TRANSPARENT',
+      'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEscape('ציצי · זמן לשאוב'),'TRIGGER:PT0M','END:VALARM','END:VEVENT')});
+  L.push('END:VCALENDAR');return L.map(icsFold).join('\r\n')+'\r\n'}
+$('prCal').onclick=function(){var ts=prTimes();if(!ts.length){alert('אין שעות לתזכורת');return}
+  if(!confirm('להוסיף ליומן '+ts.length+' תזכורות יומיות לשאיבה ('+ts.join(', ')+')?\nהאייפון יבקש אישור להוסיף אותן.'))return;
+  var blob=new Blob([buildIcs()],{type:'text/calendar;charset=utf-8'}),name='tsitsi-pump-reminders.ics';
+  var file;try{file=new File([blob],name,{type:'text/calendar'})}catch(e){}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'ציצי · תזכורות שאיבה'}).catch(function(){});return}
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)};
+
+function prSettingsRender(){var pr=settings.pr;
+  segPick('prOn',pr.on?'on':'off');segPick('prType',pr.type);$('prBox').hidden=!pr.on;
+  $('prFixed').hidden=pr.type!=='fixed';$('prInterval').hidden=pr.type!=='interval';
+  $('prTimes').innerHTML=prTimes().map(function(t){return '<span class="tchip">'+t+'<button data-t="'+t+'" aria-label="הסרת '+t+'">×</button></span>'}).join('')||'<span class="muted">עוד אין שעות</span>';
+  if(document.activeElement!==$('prEvery'))$('prEvery').value=pr.every;
+  if(document.activeElement!==$('prFrom'))$('prFrom').value=pr.from;
+  if(document.activeElement!==$('prTo'))$('prTo').value=pr.to;
+  if(pr.type==='interval')$('prList').textContent='תזכורות ב־'+prTimes().join(' · ');}
+function prSave(){saveSettings();prSettingsRender();prRender()}
+$('prOn').onclick=function(e){var v=e.target.getAttribute&&e.target.getAttribute('data-v');if(!v)return;settings.pr.on=v==='on';prSave()};
+$('prType').onclick=function(e){var v=e.target.getAttribute&&e.target.getAttribute('data-v');if(!v)return;settings.pr.type=v;prSave()};
+$('prAdd').onclick=function(){var t=$('prNew').value;if(!t)return;if(settings.pr.times.indexOf(t)<0)settings.pr.times.push(t);$('prNew').value='';prSave()};
+$('prTimes').onclick=function(e){var t=e.target.getAttribute&&e.target.getAttribute('data-t');if(!t)return;settings.pr.times=settings.pr.times.filter(function(x){return x!==t});prSave()};
+$('prEvery').oninput=function(){var v=parseFloat(this.value);if(v>=0.5&&v<=12){settings.pr.every=v;prSave()}};
+$('prFrom').oninput=function(){if(this.value){settings.pr.from=this.value;prSave()}};
+$('prTo').oninput=function(){if(this.value){settings.pr.to=this.value;prSave()}};
 
 /* ---------- Siri: קיצורים שפותחים כתובת עם פעולה ---------- */
 // ?a=right|left|pump-right|pump-left|pump-both|switch|stop|which|last  ו-&lang=en לתשובות באנגלית
@@ -663,7 +781,8 @@ siri();
 render();
 setInterval(function(){if(data.active)render()},1000);
 setInterval(render,60000);
-document.addEventListener('visibilitychange',function(){if(!document.hidden){data=load();render()}});
+setInterval(prCheck,20000);setTimeout(prCheck,1500);
+document.addEventListener('visibilitychange',function(){if(!document.hidden){data=load();render();prCheck()}});
 window.addEventListener('storage',function(){data=load();settings=loadSettings();applyTheme();render()});
 })();
 </script>
