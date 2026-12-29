@@ -1,0 +1,25 @@
+{
+  "name": "ציצי – מעקב הנקה ושאיבה",
+  "short_name": "ציצי",
+  "description": "שני כפתורים גדולים, ותמיד יודעים מאיזה צד להניק.",
+  "lang": "he",
+  "dir": "rtl",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF7F2",
+  "theme_color": "#B4492A",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "הנקה מימין", "short_name": "ימין", "url": "./?a=right", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "הנקה משמאל", "short_name": "שמאל", "url": "./?a=left", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "איזה צד?", "short_name": "איזה צד", "url": "./?a=which", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "שאיבה משני הצדדים", "short_name": "שאיבה", "url": "./?a=pump-both", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}
