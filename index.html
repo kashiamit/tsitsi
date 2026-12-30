@@ -231,7 +231,7 @@ input[type=date],input[type=time],input[type=number]{font:inherit;font-size:17px
 
   <button class="card" id="hist" aria-label="היסטוריה">
     <span class="grab"></span>
-    <span class="muted" style="font-size:13px;display:flex;justify-content:space-between"><span>החלקה למעלה להיסטוריה והוספה ידנית</span><span class="ver">גרסה 2.2</span></span>
+    <span class="muted" style="font-size:13px;display:flex;justify-content:space-between"><span>החלקה למעלה להיסטוריה והוספה ידנית</span><span class="ver">גרסה 2.3</span></span>
     <span id="histRows" style="display:flex;flex-direction:column;gap:7px"></span>
   </button>
 </main>
@@ -330,7 +330,7 @@ input[type=date],input[type=time],input[type=number]{font:inherit;font-size:17px
     </ol>
     <p class="muted" style="font-size:13px">בטלפון שבו Siri באנגלית משתמשים בשמות באנגלית, והתשובה באנגלית. כדי שהנתונים יהיו משותפים, כשמוסיפים את ציצי למסך הבית מכבים את "פתח כאפליקציית רשת" אם האפשרות מופיעה.</p>
     <div id="cmdList"></div>
-    <p class="muted ver" style="margin-top:16px">ציצי · גרסה 2.2 · הנתונים נשמרים רק בטלפון הזה</p>
+    <p class="muted ver" style="margin-top:16px">ציצי · גרסה 2.3 · הנתונים נשמרים רק בטלפון הזה</p>
   </div>
 </div>
 
@@ -714,6 +714,18 @@ $('prEvery').oninput=function(){var v=parseFloat(this.value);if(v>=0.5&&v<=12){s
 $('prFrom').oninput=function(){if(this.value){settings.pr.from=this.value;prSave()}};
 $('prTo').oninput=function(){if(this.value){settings.pr.to=this.value;prSave()}};
 
+/* ---------- ספירת שימוש, רק דרך GitHub ----------
+   כל מכשיר "מוריד" פעם אחת קובץ זעיר מ-Release בשם stats במאגר, ופעם ביום עוד קובץ.
+   GitHub סופר הורדות, וכך רואים כמה מכשירים התקינו וכמה ימי שימוש היו. לא נשלח שום מידע על ההנקות. */
+var PLAT='ios';
+function countUse(){if(location.hostname!=='kashiamit.github.io')return;
+  var base='https://github.com/kashiamit/tsitsi/releases/download/stats/';
+  function ping(file,key,val){if(localStorage.getItem(key)===val)return;
+    fetch(base+file+'?r='+Math.random().toString(36).slice(2),{mode:'no-cors',cache:'no-store',credentials:'omit',redirect:'follow'})
+      .then(function(){try{localStorage.setItem(key,val)}catch(e){}}).catch(function(){})}
+  ping('install-'+PLAT+'.txt','tsitsi.counted','1');
+  ping('day-'+PLAT+'.txt','tsitsi.countedDay',isoDate(Date.now()))}
+
 /* ---------- Siri: קיצורים שפותחים כתובת עם פעולה ---------- */
 // ?a=right|left|pump-right|pump-left|pump-both|switch|stop|which|last  ו-&lang=en לתשובות באנגלית
 function speak(t,lang){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=lang==='en'?'en-US':'he-IL';speechSynthesis.speak(u)}catch(e){}}
@@ -778,11 +790,12 @@ function siri(){
 /* ---------- הפעלה ---------- */
 applyTheme();
 siri();
+setTimeout(countUse,3000);
 render();
 setInterval(function(){if(data.active)render()},1000);
 setInterval(render,60000);
 setInterval(prCheck,20000);setTimeout(prCheck,1500);
-document.addEventListener('visibilitychange',function(){if(!document.hidden){data=load();render();prCheck()}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){data=load();render();prCheck();countUse()}});
 window.addEventListener('storage',function(){data=load();settings=loadSettings();applyTheme();render()});
 })();
 </script>

@@ -70,6 +70,9 @@ rep('''    <h3>פקודות Siri</h3>
     </ol>
     <p class="note">הפקודות הקוליות תלויות בעוזר הקולי שבטלפון ובשפה שלו, ולא בכל טלפון זה יעבוד. קיצורי הדרך של האייקון עובדים תמיד.</p>''')
 
+# --- ספירת שימוש בנפרד לאנדרואיד ---
+rep("var PLAT='ios';", "var PLAT='android';")
+
 # --- רישום ה-service worker וסימון הגרסה ---
 rep('/* ---------- הפעלה ---------- */',
     "/* ---------- הפעלה ---------- */\nif('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});")

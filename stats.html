@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ציצי · כמה משתמשים</title>
+<link rel="icon" href="icon.png">
+<style>
+body{margin:0;background:#FFF7F2;color:#2A1A14;font-family:-apple-system,"SF Hebrew","Arial Hebrew",system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:28px 18px 40px}
+h1{margin:0;font-size:32px;color:#B4492A}
+.sub{color:#6B5148;margin:6px 0 22px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:#fff;border-radius:20px;padding:16px 18px;box-shadow:0 4px 18px rgba(90,40,20,.08)}
+.card .n{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums}
+.card .l{color:#6B5148;font-size:15px;margin-top:2px}
+.wide{grid-column:1/-1}
+.note{color:#6B5148;font-size:14px;line-height:1.6;margin-top:22px}
+.err{color:#A12B1F}
+button{font:inherit;font-size:16px;font-weight:700;min-height:44px;border-radius:12px;border:2px solid #EBD8CE;background:#fff;color:#B4492A;padding:0 18px;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+  <h1>ציצי · כמה משתמשים</h1>
+  <p class="sub" id="when">טוען…</p>
+  <div class="grid" id="grid" aria-live="polite"></div>
+  <button id="again">רענון</button>
+  <p class="note">
+    <b>מכשירים</b>: כמה טלפונים פתחו את ציצי לפחות פעם אחת (כל טלפון נספר פעם אחת).<br>
+    <b>ימי שימוש</b>: בכל יום שבו טלפון פותח את ציצי, הוא נספר פעם אחת. למשל, 3 אמהות שמשתמשות כל יום במשך שבוע = 21 ימי שימוש.<br>
+    המספרים בקירוב: טלפון שמחק את נתוני ציצי ייספר שוב, ופתיחה בלי אינטרנט לא נספרת. הספירה התחילה בגרסה 2.3.
+    הנתונים מגיעים ממונה ההורדות של GitHub, ולא כוללים שום מידע על ההנקות.
+  </p>
+</main>
+<script>
+(function(){
+  var API='https://api.github.com/repos/kashiamit/tsitsi/releases/tags/stats';
+  var grid=document.getElementById('grid'),when=document.getElementById('when');
+  function card(n,l,wide){return '<div class="card'+(wide?' wide':'')+'"><div class="n">'+n.toLocaleString('he-IL')+'</div><div class="l">'+l+'</div></div>'}
+  function load(){
+    when.textContent='טוען…';
+    fetch(API,{cache:'no-store'}).then(function(r){
+      if(r.status===404)throw new Error('עוד לא נוצר Release בשם stats במאגר.');
+      if(!r.ok)throw new Error('GitHub לא ענה ('+r.status+'). נסו שוב עוד כמה דקות.');
+      return r.json()}).then(function(rel){
+      var c={};(rel.assets||[]).forEach(function(a){c[a.name]=a.download_count});
+      var ii=c['install-ios.txt']||0,ia=c['install-android.txt']||0,di=c['day-ios.txt']||0,da=c['day-android.txt']||0;
+      grid.innerHTML=card(ii+ia,'מכשירים בסך הכול',true)+card(ii,'אייפון')+card(ia,'אנדרואיד')+
+        card(di+da,'ימי שימוש בסך הכול',true)+card(di,'ימי שימוש באייפון')+card(da,'ימי שימוש באנדרואיד');
+      when.textContent='עודכן '+new Date().toLocaleString('he-IL',{dateStyle:'medium',timeStyle:'short'});
+    }).catch(function(e){grid.innerHTML='';when.innerHTML='<span class="err">'+e.message+'</span>'})}
+  document.getElementById('again').onclick=load;load();
+})();
+</script>
+</body>
+</html>
