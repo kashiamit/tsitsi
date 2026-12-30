@@ -231,7 +231,7 @@ input[type=date],input[type=time],input[type=number]{font:inherit;font-size:17px
 
   <button class="card" id="hist" aria-label="היסטוריה">
     <span class="grab"></span>
-    <span class="muted" style="font-size:13px;display:flex;justify-content:space-between"><span>החלקה למעלה להיסטוריה והוספה ידנית</span><span class="ver">גרסה 2.3</span></span>
+    <span class="muted" style="font-size:13px;display:flex;justify-content:space-between"><span>החלקה למעלה להיסטוריה והוספה ידנית</span><span class="ver">גרסה 2.4</span></span>
     <span id="histRows" style="display:flex;flex-direction:column;gap:7px"></span>
   </button>
 </main>
@@ -310,9 +310,10 @@ input[type=date],input[type=time],input[type=number]{font:inherit;font-size:17px
       כשציצי פתוחה מופיע גם חלון "זמן לשאוב", אלא אם שאבת בשעה האחרונה.
       כדי לשנות את השעות: מוחקים ביומן את האירוע "ציצי · זמן לשאוב" (בוחרים "מחק את כל האירועים העתידיים") ומוסיפים שוב.</p>
     </div>
-    <h3>רטט</h3>
-    <div class="seg" id="setHaptic"><button data-v="on">מופעל</button><button data-v="off">כבוי</button></div>
-    <p class="muted" style="font-size:13px;margin:6px 0 0">רטט קצר בכל לחיצה על צד או על המתג. באייפון צריך iOS 18 ומעלה, ו"רטט המערכת" מופעל בהגדרות האייפון.</p>
+    <h3>צליל</h3>
+    <div class="seg" id="setSound"><button data-v="off">כבוי</button><button data-v="on">רגיל</button><button data-v="loud">גם במצב שקט</button></div>
+    <p class="note" id="soundNote">צליל עדין: שני צלילים עולים כשמתחילים הנקה או שאיבה, צליל אחד בהחלפת צד, ושני צלילים יורדים בעצירה.
+      "רגיל" לא נשמע כשהטלפון במצב שקט. "גם במצב שקט" נשמע תמיד. באייפון אין דרך לרטוט מאתר, ולכן יש צליל במקום.</p>
     <h3>ניקוי היסטוריה</h3>
     <div class="seg" id="clrMode"><button data-v="today">היום</button><button data-v="range">טווח תאריכים</button><button data-v="all">הכול</button></div>
     <div class="two" id="clrRange" hidden>
@@ -330,7 +331,7 @@ input[type=date],input[type=time],input[type=number]{font:inherit;font-size:17px
     </ol>
     <p class="muted" style="font-size:13px">בטלפון שבו Siri באנגלית משתמשים בשמות באנגלית, והתשובה באנגלית. כדי שהנתונים יהיו משותפים, כשמוסיפים את ציצי למסך הבית מכבים את "פתח כאפליקציית רשת" אם האפשרות מופיעה.</p>
     <div id="cmdList"></div>
-    <p class="muted ver" style="margin-top:16px">ציצי · גרסה 2.3 · הנתונים נשמרים רק בטלפון הזה</p>
+    <p class="muted ver" style="margin-top:16px">ציצי · גרסה 2.4 · הנתונים נשמרים רק בטלפון הזה</p>
   </div>
 </div>
 
@@ -383,7 +384,7 @@ var SCHEMES={
       pumpBg:'#2E1430',pumpFg:'#DDA6DA',pumpBorder:'#C58AC2',pumpBadgeBg:'#C58AC2',pumpBadgeFg:'#22081F'}}
 };
 function loadSettings(){var s;try{s=JSON.parse(localStorage.getItem(SKEY))}catch(e){}s=s||{};
-  if(!SCHEMES[s.scheme])s.scheme='peach';if(['auto','day','night'].indexOf(s.night)<0)s.night='auto';if(s.haptic!=='off')s.haptic='on';
+  if(!SCHEMES[s.scheme])s.scheme='peach';if(['auto','day','night'].indexOf(s.night)<0)s.night='auto';if(s.haptic!=='off')s.haptic='on';if(['off','on','loud'].indexOf(s.sound)<0)s.sound='on';
   var pr=s.pr||{};s.pr={on:pr.on===true,type:pr.type==='interval'?'interval':'fixed',
     times:Array.isArray(pr.times)&&pr.times.length?pr.times:['09:00','13:00','17:00','21:00'],
     every:+pr.every>0?+pr.every:3,from:pr.from||'07:00',to:pr.to||'22:00',fired:pr.fired||{}};return s}
@@ -455,6 +456,19 @@ function isToday(t){return new Date(t).toDateString()===new Date().toDateString(
 function haptic(n){if(settings.haptic==='off')return;n=n||1;
   try{navigator.vibrate&&navigator.vibrate(n>1?[25,70,25]:20)}catch(e){}}
 function buzz(){haptic(1)}
+/* צלילים עדינים (Web Audio). נשמעים רק אחרי לחיצה של המשתמשת, כמו שהדפדפן דורש */
+var AC=null;
+function audio(){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+  try{if(navigator.audioSession)navigator.audioSession.type=settings.sound==='loud'?'playback':'ambient'}catch(e){}
+  if(!AC)try{AC=new C()}catch(e){return null}
+  if(AC.state==='suspended')AC.resume();return AC}
+var SOUNDS={start:[[784,0],[1047,.13]],switch:[[880,0]],stop:[[1047,0],[784,.13]],tick:[[660,0]],remind:[[1047,0],[1319,.18],[1568,.36],[1319,.9],[1568,1.08]]};
+function sound(kind){if(settings.sound==='off')return;var c=audio(),seq=SOUNDS[kind];if(!c||!seq)return;
+  var t0=c.currentTime+.02,vol=kind==='tick'?.08:.16;
+  seq.forEach(function(n){var o=c.createOscillator(),g=c.createGain(),t=t0+n[1];o.type='sine';o.frequency.value=n[0];
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.32);
+    o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.35)})}
+function feedback(kind){sound(kind);haptic(kind==='start'?2:1)}
 function sumLine(list){var n=0,p=0,ml=0;list.forEach(function(f){if(f.kind==='pump'){p++;ml+=f.ml||0}else n++});
   var out=[n+' הנקות'];if(p)out.push(p+' שאיבות');if(ml)out.push(ml+' מ״ל');return out.join(' · ')}
 function sidesText(f){var seen=[];segsOf(f).forEach(function(g){if(seen[seen.length-1]!==g.side)seen.push(g.side)});
@@ -509,14 +523,14 @@ function showToast(f){lastStopped=f;
   $('chips').hidden=f.kind!=='pump';
   $('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,f.kind==='pump'?15000:5000)}
 function tap(s){data=load();var a=data.active;
-  if(a&&a.side===s){haptic(1);var f=stop();if(f)showToast(f)}
-  else if(a){haptic(1);switchTo(s)} else {haptic(2);start(s,data.mode)}
+  if(a&&a.side===s){feedback('stop');var f=stop();if(f)showToast(f)}
+  else if(a){feedback('switch');switchTo(s)} else {feedback('start');start(s,data.mode)}
   render()}
 $('right').onclick=function(){tap('right')};
 $('left').onclick=function(){tap('left')};
 $('both').onclick=function(){tap('both')};
-$('m-nurse').onclick=function(){data.mode='nurse';save(data);buzz();render()};
-$('m-pump').onclick=function(){data.mode='pump';save(data);buzz();render()};
+$('m-nurse').onclick=function(){data.mode='nurse';save(data);feedback('tick');render()};
+$('m-pump').onclick=function(){data.mode='pump';save(data);feedback('tick');render()};
 $('undo').onclick=function(){if(lastStopped)undoStop(lastStopped);hideToast();render()};
 $('chips').onclick=function(e){var ml=e.target.getAttribute&&e.target.getAttribute('data-ml');
   if(ml&&lastStopped){setMl(lastStopped.id,+ml);$('toastText').textContent='נשמר · '+ml+' מ״ל';$('chips').hidden=true;
@@ -553,7 +567,7 @@ $('addManual').onclick=function(){openEditor(null)};
 
 /* ---------- הוספה ועריכה ידנית ---------- */
 var ed={};
-function segPick(id,v){[].forEach.call($(id).querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-v')===v))})}
+function segPick(id,v){if(!$(id))return;[].forEach.call($(id).querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-v')===v))})}
 function isoDate(t){var d=new Date(t);return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())}
 function edRefresh(){
   segPick('edKind',ed.kind);segPick('edSide',ed.side);segPick('edOrder',ed.order);
@@ -603,7 +617,7 @@ function baseUrl(){return location.origin+location.pathname}
 function renderSettings(){
   $('setScheme').innerHTML=Object.keys(SCHEMES).map(function(k){var s=SCHEMES[k];
     return '<button class="swatch" data-v="'+k+'" aria-pressed="'+(settings.scheme===k)+'"><i style="background:'+s.dot+'"></i>'+s.name+'</button>'}).join('');
-  segPick('setNight',settings.night);prSettingsRender();segPick('setHaptic',settings.haptic);
+  segPick('setNight',settings.night);segPick('setSound',settings.sound);prSettingsRender();segPick('setHaptic',settings.haptic);
   $('cmdList').innerHTML=CMDS.map(function(c){var he=baseUrl()+'?a='+c[0],en=he+'&lang=en';
     return '<div class="cmd"><div><b>'+c[1]+'</b><span>'+c[2]+' · '+c[3]+'</span></div>'+
       '<button class="copy" data-url="'+esc(he)+'">העתקה</button><button class="copy" data-url="'+esc(en)+'">English</button></div>'}).join('')}
@@ -611,7 +625,8 @@ $('openSettings').onclick=function(){data=load();renderSettings();clrRefresh();$
 $('setClose').onclick=function(){$('settings').hidden=true};
 $('setScheme').onclick=function(e){var b=e.target.closest&&e.target.closest('[data-v]');if(!b)return;settings.scheme=b.getAttribute('data-v');saveSettings();applyTheme();renderSettings()};
 $('setNight').onclick=function(e){var v=e.target.getAttribute&&e.target.getAttribute('data-v');if(!v)return;settings.night=v;saveSettings();applyTheme();renderSettings()};
-$('setHaptic').onclick=function(e){var v=e.target.getAttribute&&e.target.getAttribute('data-v');if(!v)return;settings.haptic=v;saveSettings();renderSettings();render()};
+if($('setHaptic'))$('setHaptic').onclick=function(e){var v=e.target.getAttribute&&e.target.getAttribute('data-v');if(!v)return;settings.haptic=v;saveSettings();renderSettings();render()};
+$('setSound').onclick=function(e){var v=e.target.getAttribute&&e.target.getAttribute('data-v');if(!v)return;settings.sound=v;saveSettings();renderSettings();sound('start')};
 $('cmdList').onclick=function(e){var b=e.target.closest&&e.target.closest('[data-url]');if(!b)return;var u=b.getAttribute('data-url'),old=b.textContent;
   function done(){b.textContent='הועתק ✓';setTimeout(function(){b.textContent=old},1500)}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(done,function(){prompt('העתיקו את הכתובת:',u)});
@@ -671,8 +686,8 @@ function prCheck(){if(!settings.pr.on||!$('prAlert').hidden)return;
     if((data.active&&data.active.kind==='pump')||Date.now()-lastPumpEnd()<60*M)return;
     var lp=lastPumpEnd();
     $('prSub').textContent='תזכורת של '+t+(lp?' · שאיבה אחרונה '+ago(lp):'');
-    $('prAlert').hidden=false})}
-$('prStart').onclick=function(){$('prAlert').hidden=true;if(!data.active){data.mode='pump';save(data)}haptic(1);render()};
+    sound('remind');$('prAlert').hidden=false})}
+$('prStart').onclick=function(){$('prAlert').hidden=true;if(!data.active){data.mode='pump';save(data)}feedback('tick');render()};
 $('prLater').onclick=function(){$('prAlert').hidden=true};
 
 function icsEscape(t){return String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n')}

@@ -21,8 +21,8 @@ rep('<link rel="apple-touch-icon" href="icon.png">\n<link rel="icon" href="icon.
 
 # --- אין צורך במתגי הרטט של האייפון: באנדרואיד navigator.vibrate עובד ישירות ---
 s = s.replace('<input type="checkbox" switch class="hap" tabindex="-1" aria-hidden="true">', '')
-rep('רטט קצר בכל לחיצה על צד או על המתג. באייפון צריך iOS 18 ומעלה, ו"רטט המערכת" מופעל בהגדרות האייפון.',
-    'רטט כפול כשמתחילים הנקה או שאיבה, ורטט קצר בהחלפת צד ובעצירה.')
+rep('"רגיל" לא נשמע כשהטלפון במצב שקט. "גם במצב שקט" נשמע תמיד. באייפון אין דרך לרטוט מאתר, ולכן יש צליל במקום.</p>',
+    '"רגיל" ו"גם במצב שקט" עובדים אותו דבר באנדרואיד.</p>\n    <h3>רטט</h3>\n    <div class="seg" id="setHaptic"><button data-v="on">מופעל</button><button data-v="off">כבוי</button></div>\n    <p class="note">רטט כפול כשמתחילים הנקה או שאיבה, ורטט קצר בהחלפת צד ובעצירה.</p>')
 
 # --- תזכורות: התראות של אנדרואיד במקום היומן של האייפון ---
 rep('<button class="primary" id="prCal">הוספה ליומן של האייפון</button>',
@@ -48,9 +48,9 @@ function notify(title,body){if(!('Notification' in window)||Notification.permiss
 $('prNotif').onclick=function(){if(!('Notification' in window))return;
   if(Notification.permission==='granted'){notify('ציצי · זמן לשאוב','זו התראת ניסיון. כך ייראו התזכורות.');return}
   Notification.requestPermission().then(function(){notifState()})};""" + s[end:]
-rep("    $('prAlert').hidden=false})}",
-    "    $('prAlert').hidden=false;notify('ציצי · זמן לשאוב','תזכורת של '+t+(lp?' · שאיבה אחרונה '+ago(lp):''))})}")
-rep("  segPick('setNight',settings.night);prSettingsRender();", "  segPick('setNight',settings.night);prSettingsRender();notifState();")
+rep("    sound('remind');$('prAlert').hidden=false})}",
+    "    sound('remind');$('prAlert').hidden=false;notify('ציצי · זמן לשאוב','תזכורת של '+t+(lp?' · שאיבה אחרונה '+ago(lp):''))})}")
+rep("prSettingsRender();segPick('setHaptic',settings.haptic);", "prSettingsRender();segPick('setHaptic',settings.haptic);notifState();")
 
 # --- פקודות קוליות: Google במקום Siri ---
 rep('''    <h3>פקודות Siri</h3>
